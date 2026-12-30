@@ -7,7 +7,7 @@ import Foundation
 /// One online mystery product.
 struct MysteryLine: Identifiable, Hashable {
     enum Kind: String, Codable, Hashable, CaseIterable {
-        /// A pack with one hit and published odds. It ships sealed.
+        /// A mystery pack with published odds. It ships sealed.
         case vault
         /// Sealed product and loose packs with published odds. It ships.
         case crate
@@ -24,7 +24,7 @@ struct MysteryLine: Identifiable, Hashable {
 
         var blurb: String {
             switch self {
-            case .vault: "One hit per pack: a card or a slab. It ships sealed. No returns."
+            case .vault: "One or two items: cards, a slab, a booster pack, or sealed product. It ships sealed. No returns."
             case .crate: "Sealed product and packs only. The odds are on the label."
             case .anything: "Bulk, slabs, sealed boxes, supplies, junk. It can hold anything. No odds."
             }
@@ -56,11 +56,11 @@ struct MysteryLine: Identifiable, Hashable {
     /// The items that fill a unit of this line.
     var pool: PoolFilter {
         switch id {
-        case _ where kind == .vault: PoolFilter(kinds: [.raw, .slab])
-        case "crate-stack": PoolFilter(kinds: [.packs], preferItems: 3, maxItems: 8)
+        case _ where kind == .vault: PoolFilter(kinds: [.raw, .slab, .packs, .sealed])
+        case "crate-stack": PoolFilter(kinds: [.packs], preferItems: 2)
         case "crate-box": PoolFilter(kinds: [.sealed])
         case "crate-vintage": PoolFilter(sets: Balance.vintageSets + Balance.olderSets, kinds: [.sealed, .packs])
-        default: PoolFilter(kinds: [.raw, .slab, .sealed, .packs], maxItems: 5)
+        default: PoolFilter(kinds: [.raw, .slab, .sealed, .packs], maxItems: 5, mixed: true)
         }
     }
 
@@ -82,6 +82,8 @@ struct MysteryLine: Identifiable, Hashable {
 }
 
 extension Balance {
+    /// The most items in one mystery pack.
+    static let mysteryPackItems = 2
     /// Rip Vault and Sealed Crate: 60%, 28%, 10%, and 2% of each run. The EV is 0.90 of the price.
     static let mysteryLadder = PackLadder(id: "shop", name: "Shop", multiple: 50, rows: [
         .init(id: "floor", name: "Floor", per: 30, low: 0.25, high: 0.7),

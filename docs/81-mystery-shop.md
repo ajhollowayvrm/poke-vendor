@@ -8,7 +8,7 @@ The Odds Engine also runs the packs of influencers, the packs of the player, and
 
 | Seller | Boxes | Contents | Delivery |
 |---|---|---|---|
-| Rip Vault | $15, $40, $100, $300, $1,000 | One card or slab | 3 days, or 5 days for the $1,000 pack |
+| Rip Vault | $15, $40, $100, $300, $1,000 | One or two items: cards, slabs, a booster pack, or sealed | 3 days, or 5 days for the $1,000 pack |
 | Sealed Crate | $30, $150, $900 | Loose packs or one sealed product | 3 days, or 5 days for the $900 box |
 | The Anything Box | $20, $75, $300 | Raw cards, slabs, sealed product, packs, bulk, supplies | 3 days |
 
@@ -59,3 +59,5 @@ The **Packs** chip of Inventory shows each mystery pack that the player owns and
 
 - At a show, **Buy** saves the pack unopened. **Buy and open** opens it at the table.
 - Each pack can get an opening video (`PackVideoBox`). A sponsor pack is filmed as it opens (**Open on camera**).
+- A mystery pack holds one or two items (`Balance.mysteryPackItems`). The Anything Box is a box, so it can hold more.
+- `Rip/MysteryOpening.swift` is the opening of every mystery pack.

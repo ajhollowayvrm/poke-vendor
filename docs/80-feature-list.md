@@ -129,7 +129,7 @@ This list gives the features in the code of the app on December 23, 2026. It doe
 
 - An online mystery shop is under Buy > Mystery boxes. All seller names are not real companies.
 - "Rip Vault" sells Bronze, Silver, Gold, Platinum, and Diamond packs, from $15 to $1,000.
-- A Rip Vault pack gives one card or slab. It ships sealed.
+- A Rip Vault pack gives one or two items. It ships sealed.
 - A kept vault pull ships to you in 3 days.
 - "Sealed Crate" sells a Pack stack, a Box crate, and a Vintage vault. They hold sealed product or packs.
 - "The Anything Box" sells Small, Medium, and Huge boxes. A box can hold cards, slabs, sealed product, bulk, or supplies.
@@ -363,7 +363,7 @@ This list gives the features in the code of the app on December 23, 2026. It doe
 
 - Vendors sell a Modern mystery pack and a Vintage mystery pack.
 - Vendors sell a Slab mystery box.
-- A reveal shows the filler cards, then the hit.
+- A pack tears open. The items come out one at a time, the best one last.
 - A vendor repack is one unit of a finite print run.
 - Repacks have numbered editions. The price and the odds change with the sales of the last edition.
 

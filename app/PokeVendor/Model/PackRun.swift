@@ -62,10 +62,13 @@ struct PoolFilter: Codable, Hashable, Sendable {
     var minWear: Wear?
     /// The fill tries to give a unit this many items first. Then it tries any number. Nil: 1.
     var preferItems: Int?
-    /// The most items in one unit. Nil: 6.
+    /// The most items in one unit. Nil: 2.
     var maxItems: Int?
+    /// A box that can hold anything (the Anything Box). Optional, so a saved run still loads.
+    var mixed: Bool?
 
-    var itemCap: Int { max(1, maxItems ?? 6) }
+    /// A mystery pack holds one or two items: cards, a booster pack, or sealed product. A mixed box can hold more.
+    var itemCap: Int { mixed == true ? max(1, maxItems ?? 6) : min(Balance.mysteryPackItems, max(1, maxItems ?? Balance.mysteryPackItems)) }
 }
 
 /// A unit of the top tier that sold. The Odds sheet and the chase board read these.

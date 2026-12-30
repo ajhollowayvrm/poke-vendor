@@ -21,6 +21,8 @@ struct PackView: View {
     var trembleAt: Date?
     /// The empty wrapper crumples as it leaves, from 0 (flat) to 1.
     var crumple = 0.0
+    /// A wrapper of another kind (a mystery pack). It takes the place of the set art, and it tears the same way.
+    var cover: AnyView? = nil
 
     static let tearLine: CGFloat = 0.11
     @State private var photo: UIImage?
@@ -83,7 +85,7 @@ struct PackView: View {
                 }
             }
             // The frame takes the photo's shape, so the tear line sits on the photo's top seal.
-            .aspectRatio(photo.map { $0.size.width / $0.size.height }, contentMode: .fit)
+            .aspectRatio(photo.map { $0.size.width / $0.size.height } ?? (cover == nil ? nil : 0.63), contentMode: .fit)
             .rotation3DEffect(.degrees(motion.roll * 8 + sin(t * 0.5) * 2), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
             .rotation3DEffect(.degrees(-motion.pitch * 6), axis: (x: 1, y: 0, z: 0), perspective: 0.6)
             .rotationEffect(.degrees(shake), anchor: .bottom)
@@ -93,7 +95,11 @@ struct PackView: View {
         .onChange(of: torn) { _, torn in tornAt = torn ? Date() : nil }
     }
 
-    private func art(_ sheen: Double) -> some View {
+    @ViewBuilder private func art(_ sheen: Double) -> some View {
+        if let cover { cover } else { setArt(sheen) }
+    }
+
+    private func setArt(_ sheen: Double) -> some View {
         PackArt(setName: setName, sheen: sheen, slug: slug, series: series, label: label, image: image)
     }
 }

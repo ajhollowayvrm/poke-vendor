@@ -136,7 +136,7 @@ enum VendorKind: CaseIterable, Hashable, Codable {
         case .modernDealer: "New singles and sealed at about market."
         case .gameShop: "A local shop's booth. Mostly sealed."
         case .collector: "Selling off a collection. Cheap, mixed, and often worn. Likes to deal."
-        case .mysteryPacks: "Repacks: mostly filler, one guaranteed hit."
+        case .mysteryPacks: "Repacks: one or two items in each pack."
         case .sealedDealer: "Sealed only: boxes, blisters, tins, and old packs, from new sets back to vintage."
         case .garageSale: "A box of old cards on a folding table. The seller does not know card values."
         case .estateSale: "A collection priced by the estate company. Fair to the market, and lower each day."
@@ -209,8 +209,8 @@ struct MysteryPack: Codable, Hashable {
 
     var detail: String {
         switch tier {
-        case .modern: "5 cards · 1 guaranteed hit from new sets"
-        case .vintage: "5 cards · 1 guaranteed Base Set rare or better"
+        case .modern: "1 or 2 items from new sets: cards, a pack, or sealed"
+        case .vintage: "1 or 2 vintage items: cards, a pack, or sealed"
         case .slab: "1 graded card, PSA or CGC"
         }
     }
@@ -617,8 +617,6 @@ extension Balance {
     static let repackLadders = ["steady", "standard"]
     /// The share of a repack edition that other visitors buy each day, at all shows together: about 0.35 to 3.25 units.
     static let repackSellRate = 0.0007...0.0065
-    /// The filler cards of a raw repack.
-    static let repackFiller = 4
 }
 
 extension MysteryPack {
@@ -640,8 +638,8 @@ extension MysteryPack {
     /// The items that the hit of this repack comes from.
     var pool: PoolFilter {
         switch tier {
-        case .modern: PoolFilter(sets: Balance.modernSets, kinds: [.raw], preferItems: 1, maxItems: 1)
-        case .vintage: PoolFilter(sets: Balance.vintageSets, kinds: [.raw], preferItems: 1, maxItems: 1)
+        case .modern: PoolFilter(sets: Balance.modernSets, kinds: [.raw, .packs, .sealed])
+        case .vintage: PoolFilter(sets: Balance.vintageSets, kinds: [.raw, .packs, .sealed])
         case .slab: PoolFilter(sets: Balance.modernSets + Balance.vintageSets, kinds: [.slab], preferItems: 1, maxItems: 1)
         }
     }
@@ -682,21 +680,18 @@ extension GameStore {
         }
     }
 
-    /// What is inside a repack of a show vendor or of a sponsor: the filler first, the hit last. The tier of the unit
-    /// comes from the run of the repack line, so the Odds Engine sets the value. The unit is taken from the run at
-    /// once. If the engine cannot make the unit, the old open (`VendorFloor.open`) makes it.
-    func openRepack(_ pack: MysteryPack) -> (filler: [CardPrint], fillerSlug: String, hit: OwnedCard) {
+    /// What is inside a repack of a show vendor or of a sponsor. The tier of the unit comes from the run of the repack
+    /// line, so the Odds Engine sets the value. The unit is taken from the run at once. If the engine cannot make the
+    /// unit, the old open (`VendorFloor.open`) gives its one card.
+    func openRepack(_ pack: MysteryPack) -> MysteryContents {
         guard let run = repackRun(pack), let draw = takePackUnit(runID: run.id, byPlayer: true),
-              let made = makePackContents(run: run, draw: draw, source: pack.name),
-              var hit = made.contents.cards.max(by: { $0.market < $1.market }) else { return VendorFloor.open(pack) }
-        hit.paid = pack.price
-        hit.packOrigin = packOrigin(run)
-        guard pack.tier != .slab else { return ([], "", hit) }
-        var rng = SplitMix64(seed: SplitMix64.mix(run.seed, UInt64(draw.index), 0xF111E2))
-        let sets = pack.tier == .vintage ? ["base-set"] : Balance.modernSets
-        let slug = sets.isEmpty ? hit.setSlug : sets[rng.below(sets.count)]
-        let commons = SetLibrary.set(slug).prints.filter { ["Common", "Uncommon"].contains($0.rarity) }
-        let filler = commons.isEmpty ? [] : (0..<Balance.repackFiller).map { _ in commons[rng.below(commons.count)] }
-        return (filler, slug, hit)
+              var box = makePackContents(run: run, draw: draw, source: pack.name)?.contents, !box.isEmpty else {
+            return MysteryContents(cards: [VendorFloor.open(pack).hit])
+        }
+        if let origin = packOrigin(run) {
+            for i in box.cards.indices { box.cards[i].packOrigin = origin }
+            for i in box.sealed.indices { box.sealed[i].packOrigin = origin }
+        }
+        return box
     }
 }

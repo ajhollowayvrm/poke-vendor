@@ -452,26 +452,34 @@ extension GameStore {
         let sponsor = Sponsor.id(p.sponsorID)
         let pack = p.pack
         var result = openRepack(pack)
+        let worth = { (box: MysteryContents) in box.cards.reduce(0) { $0 + $1.market } + box.sealed.reduce(0) { $0 + self.market(of: $1) } }
         // A shady company sends a creator better packs than it sells.
         if sponsor?.character == .shady {
             let second = openRepack(pack)
-            if second.hit.market > result.hit.market { result = second }
+            if worth(second) > worth(result) { result = second }
         }
-        var hit = result.hit
-        hit.paid = 0
-        hit.acquiredDay = data.day
-        if hit.grade != nil { data.slabs.append(hit) } else { data.raw.append(hit) }
-        data.bulk.append(BulkGroup(ripID: UUID(), setSlug: result.fillerSlug, date: .now, cards: result.filler, day: data.day, pulled: false))
+        for i in result.cards.indices {
+            result.cards[i].paid = 0
+            result.cards[i].acquiredDay = data.day
+            if result.cards[i].grade == nil { data.raw.append(result.cards[i]) } else { data.slabs.append(result.cards[i]) }
+        }
+        for i in result.sealed.indices {
+            result.sealed[i] = result.sealed[i].repaid(0, day: data.day)
+            data.sealed.append(result.sealed[i])
+        }
+        // The best item names the video and the log line.
+        let best = (result.cards.map { ($0.print.name, $0.market) } + result.sealed.map { ($0.name, market(of: $0)) })
+            .max { $0.1 < $1.1 } ?? (pack.name, 0)
         takeSponsorPack(id, risk: !paid)
-        log("Opened a \(pack.name.lowercased()) from \(sponsor?.name ?? "a sponsor"): \(hit.print.name).")
+        log("Opened a \(pack.name.lowercased()) from \(sponsor?.name ?? "a sponsor"): \(best.0).")
         if paid {
-            post(.sponsored, subject: "\(sponsor?.name ?? "Sponsor"): \(hit.print.name)", value: hit.market, sponsorVideo: true)
+            post(.sponsored, subject: "\(sponsor?.name ?? "Sponsor"): \(best.0)", value: best.1, sponsorVideo: true)
         } else if onCamera {
             postShort(seriesID: nil, subject: "Opened a \(pack.name.lowercased()) from \(sponsor?.name ?? "a sponsor")",
                       quality: Balance.packVideoQuality, long: false, finale: false)
         }
         save()
-        return MysteryReveal(pack: pack, price: 0, filler: result.filler, hit: hit)
+        return MysteryReveal(pack: pack, price: 0, contents: result)
     }
 
     func sponsorPackSalePrice(_ p: SponsorPacks) -> Double { (p.pack.price * Balance.sponsorPackResale * 100).rounded() / 100 }

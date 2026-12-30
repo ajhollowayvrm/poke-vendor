@@ -445,7 +445,7 @@ extension GameStore {
     }
 
     /// A mystery pack of a show vendor. The unit is taken from its run and saved unopened (`PackOrder`). The player
-    /// opens it in Inventory, or at once with `revealRepack`. The price is the cost of the hit.
+    /// opens it in Inventory, or at once with `revealRepack`. The price splits over the items by value, as their cost.
     @discardableResult
     func buyMysteryAtShow(_ pack: MysteryPack, price: Double, vendor: String) -> PackOrder {
         // Read the run first: the last unit of an edition closes it.
@@ -453,13 +453,19 @@ extension GameStore {
         let unit = run?.sold ?? 0
         let tierID = run.flatMap { run in run.nextDraw.map { run.tiers[$0.tierIndex].id } } ?? ""
         var contents = openRepack(pack)
-        contents.hit.paid = price
+        let values = contents.cards.map(\.market) + contents.sealed.map { market(of: $0) }
+        let total = values.reduce(0, +)
+        let share = { (i: Int) in total > 0 ? price * values[i] / total : price / Double(max(1, values.count)) }
+        for i in contents.cards.indices { contents.cards[i].paid = share(i) }
+        for i in contents.sealed.indices {
+            contents.sealed[i] = contents.sealed[i].repaid(share(contents.cards.count + i), day: data.day)
+        }
         noteEditionPurchase(.vendor(pack.lineKey))
         addLedger(-price, .singles, "\(pack.name) · \(vendor)")
         let order = PackOrder(runID: run?.id ?? UUID(), unit: unit, tierID: tierID, tierName: nil, seller: .vendor(pack.lineKey),
                               sellerName: vendor, name: pack.name, price: price, boughtDay: data.day, arrivalDay: data.day,
-                              value: contents.hit.market,
-                              contents: MysteryContents(cards: [contents.hit], bulk: contents.filler, bulkSlug: contents.fillerSlug),
+                              value: total,
+                              contents: contents,
                               edition: pack.edition)
         data.creator.orders.append(order)
         log("Bought a \(pack.name.lowercased()) from \(vendor).", cash: -price)
@@ -469,11 +475,11 @@ extension GameStore {
 
     /// Opens an unopened pack of a show vendor: the items go to Inventory, and the reveal shows them.
     func revealRepack(_ order: PackOrder) -> MysteryReveal? {
-        guard case .vendor(let key) = order.seller, let line = MysteryPack.line(key), let hit = order.contents.cards.first,
+        guard case .vendor(let key) = order.seller, let line = MysteryPack.line(key),
               data.creator.orders.contains(where: { $0.id == order.id }) else { return nil }
         keepMystery(order.id)
         return MysteryReveal(pack: MysteryPack(tier: line.tier, price: order.price, edition: order.edition), price: order.price,
-                             filler: order.contents.bulk, hit: hit, order: order)
+                             contents: order.contents, order: order)
     }
 
     /// A trade: the player's item goes, and the other person's cards plus any cash come in.
@@ -3837,13 +3843,12 @@ extension Balance {
     static let flipProposeShare = 0.25
 }
 
-/// A mystery pack that the player just bought: the filler first, then the hit.
+/// A mystery pack that opens now.
 struct MysteryReveal: Identifiable {
     let id = UUID()
     let pack: MysteryPack
     let price: Double
-    let filler: [CardPrint]
-    let hit: OwnedCard
+    let contents: MysteryContents
     /// The unit that was opened, for the opening video. Nil: a sponsor pack.
     var order: PackOrder?
 }

@@ -131,16 +131,23 @@ struct GoodsImage: View {
     }
 }
 
+extension MysteryPack {
+    /// The colors of the foil bag.
+    var colors: [Color] {
+        switch tier {
+        case .modern: [.purple, .blue]
+        case .vintage: [Color(red: 0.9, green: 0.6, blue: 0.1), Color(red: 0.6, green: 0.2, blue: 0.1)]
+        case .slab: [Color(white: 0.6), Color(white: 0.3)]
+        }
+    }
+}
+
 /// A plain repack: a sealed foil bag with a question mark.
 struct MysteryPackArt: View {
     let pack: MysteryPack
 
     var body: some View {
-        let colors: [Color] = switch pack.tier {
-        case .modern: [.purple, .blue]
-        case .vintage: [Color(red: 0.9, green: 0.6, blue: 0.1), Color(red: 0.6, green: 0.2, blue: 0.1)]
-        case .slab: [Color(white: 0.6), Color(white: 0.3)]
-        }
+        let colors = pack.colors
         ZStack {
             RoundedRectangle(cornerRadius: 4).fill(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing))
             Image(systemName: "questionmark").font(.system(size: 26, weight: .black)).foregroundStyle(.white.opacity(0.9))
@@ -148,81 +155,22 @@ struct MysteryPackArt: View {
     }
 }
 
-/// Opening a mystery pack: the filler cards turn over one by one, then the hit.
+/// Opening a show pack or a sponsor pack (Rip/MysteryOpening.swift).
 struct MysteryRevealView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(GameStore.self) private var store
     let reveal: MysteryReveal
-    @State private var shown = 0
-    @State private var burst = false
-
-    private var total: Int { reveal.filler.count + 1 }
-    /// A sponsor pack cost nothing: the hit is compared with the price of the pack.
-    private var cost: Double { reveal.price > 0 ? reveal.price : reveal.pack.price }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // The video box can make the content taller than a small screen.
-            ScrollView {
-                VStack(spacing: 16) {
-                    Text(reveal.pack.title).font(.title3.bold()).padding(.top, 36)
-                    Text(reveal.price > 0 ? "You paid \(money(reveal.price))." : "A free pack from a sponsor.").font(.subheadline).foregroundStyle(Theme.muted)
-                    if !reveal.filler.isEmpty {
-                        HStack(spacing: 8) {
-                            ForEach(Array(reveal.filler.enumerated()), id: \.offset) { i, print in
-                                FlipCard(angle: i < shown ? 0 : 180, front: CardFace(card: RipCard(print: print, energy: nil)), back: CardBack())
-                                    .aspectRatio(63.0 / 88.0, contentMode: .fit)
-                                    .frame(width: 64, height: 89)
-                            }
-                        }
-                        .frame(height: 89)
-                        .padding(.horizontal, 16)
-                    }
-                    FlipCard(angle: shown >= total ? 0 : 180, front: CardFace(card: RipCard(print: reveal.hit.print, energy: nil)), back: CardBack())
-                        .frame(width: 180, height: 251)
-                        .shadow(color: .black.opacity(0.5), radius: 12, y: 8)
-                        // An overlay, so the burst does not take up room in the layout.
-                        .overlay {
-                            if burst {
-                                SparkleBurst(tier: reveal.hit.seen >= cost ? .big : .small).frame(width: 500, height: 500)
-                            }
-                        }
-                    if shown >= total {
-                        VStack(spacing: 4) {
-                            Text(reveal.hit.print.name).font(.headline)
-                            if let grade = reveal.hit.grade {
-                                Text(grade.label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.cyan)
-                            } else {
-                                RawLooks(condition: reveal.hit.condition)
-                            }
-                            Text("Worth \(quoteText(reveal.hit.seen, spread: reveal.hit.quoteSpread))").font(.title3.monospacedDigit().weight(.semibold))
-                                .foregroundStyle(reveal.hit.seen >= cost ? Theme.green : Theme.orange)
-                            Text(reveal.hit.seen >= cost ? "A win." : "Most mystery packs lose money.")
-                                .font(.caption).foregroundStyle(Theme.muted)
-                        }
-                        .transition(.opacity)
-                        if let order = reveal.order { PackVideoBox(order: order).padding(.horizontal, 16) }
-                    }
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            Button { dismiss() } label: { Text(shown >= total ? "Done" : "Skip").frame(maxWidth: .infinity) }
+        // A sponsor pack cost nothing: the pulls are compared with the price of the pack.
+        MysteryOpening(title: reveal.pack.title, seller: reveal.order?.sellerName ?? "Sponsor",
+                       paid: reveal.price > 0 ? "You paid \(money(reveal.price))" : "A free pack",
+                       cost: reveal.price > 0 ? reveal.price : reveal.pack.price, colors: reveal.pack.colors,
+                       items: MysteryItem.unit(reveal.contents, store: store)) {
+            if let order = reveal.order { PackVideoBox(order: order) }
+            Button { dismiss() } label: { Text("Done").frame(maxWidth: .infinity) }
                 .primaryButton()
                 .controlSize(.large)
-                .padding(16)
-        }
-        .background(Theme.background.ignoresSafeArea())
-        .interactiveDismissDisabled(shown < total)
-        .task {
-            for i in 0..<total {
-                try? await Task.sleep(for: .milliseconds(i == total - 1 ? 900 : 380))
-                withAnimation(.easeInOut(duration: 0.45)) { shown = i + 1 }
-                Haptics.tap(i == total - 1 ? .heavy : .light)
-            }
-            try? await Task.sleep(for: .milliseconds(250))
-            burst = true
-            if reveal.hit.seen >= cost { Haptics.hit() }
         }
     }
 }
