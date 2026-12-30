@@ -231,6 +231,8 @@ struct GameData: Codable {
     var rentals: [Rental] = []
     /// The seller records on eBay and TCGplayer, by platform name (Model/SellerLevels.swift).
     var sellerRecords: [String: SellerRecord] = [:]
+    /// False only in a save from before the late notice. Its late shipments clear one time on load (AJ, 2026-12-29).
+    var lateShipmentsCleared = true
     /// The flea market days with a booked table, and the days the player went (Model/FleaMarket.swift).
     var fleaTables: [Int] = []
     var fleaVisits: [Int] = []
@@ -304,6 +306,7 @@ extension GameData {
         huntPlaces = v(.huntPlaces, huntPlaces)
         rentals = v(.rentals, rentals)
         sellerRecords = v(.sellerRecords, sellerRecords)
+        lateShipmentsCleared = v(.lateShipmentsCleared, false)
         fleaTables = v(.fleaTables, fleaTables)
         fleaVisits = v(.fleaVisits, fleaVisits)
         businessName = v(.businessName, businessName)
@@ -585,6 +588,7 @@ final class GameStore {
                 HouseRules.sync(saved.houseRules.active)
                 refreshOwnedPrices()
                 addMissingPromoPacks()
+                clearOldLateShipments()
             } else {
                 // No backup and no migration: the old file goes, and a new run starts.
                 try? FileManager.default.removeItem(at: url)
@@ -608,6 +612,14 @@ final class GameStore {
         seedInfluencers()
         seedPressureLog()
         restoreActiveEvent()
+    }
+
+    /// Clears the late shipments that the player could not see or prevent, one time.
+    private func clearOldLateShipments() {
+        guard !data.lateShipmentsCleared else { return }
+        for key in data.sellerRecords.keys { data.sellerRecords[key]?.late = [] }
+        data.lateShipmentsCleared = true
+        save()
     }
 
     /// The first read of a save file: only its schema version. A save from before the version has none.
