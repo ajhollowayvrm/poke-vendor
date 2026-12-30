@@ -10,7 +10,7 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
     // Grading
     case gradingFees, gradingTime, blackLabel, rushPremium
     // Packs
-    case mysteryBuyback, packShoppers, packReturns, packBan, packLies
+    case packShoppers, packReturns, packBan, packLies
     // World
     case marketNews, fakeCards, showTheft, carBreakIns, homeDamage, drama, rivalAtShow, rivalArcs, audits
 
@@ -28,7 +28,7 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
     var group: Group {
         switch self {
         case .gradingFees, .gradingTime, .blackLabel, .rushPremium: .grading
-        case .mysteryBuyback, .packShoppers, .packReturns, .packBan, .packLies: .packs
+        case .packShoppers, .packReturns, .packBan, .packLies: .packs
         case .marketNews, .fakeCards, .showTheft, .carBreakIns, .homeDamage, .drama, .rivalAtShow, .rivalArcs, .audits: .world
         default: .economy
         }
@@ -52,7 +52,6 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .gradingTime: "Grading time"
         case .blackLabel: "Black Label chance"
         case .rushPremium: "Rush premium"
-        case .mysteryBuyback: "Mystery shop buyback"
         case .packShoppers: "Shoppers on a pack listing"
         case .packReturns: "Return chance"
         case .packBan: "Platform ban length"
@@ -79,7 +78,6 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .rivalAtShow: 0.25
         case .blackLabel: 0.043
         case .rushPremium: 0.25
-        case .mysteryBuyback: 0.85
         case .packShoppers: 20
         case .packReturns: 0.01
         case .packBan: 28
@@ -112,7 +110,6 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .gradingTime: 0.25...1.5
         case .blackLabel: 0...0.10
         case .rushPremium: 0.10...1
-        case .mysteryBuyback: 0.5...0.9
         case .packShoppers: 5...60
         case .packReturns: 0...0.05
         case .packBan: 0...56
@@ -135,7 +132,7 @@ enum HouseRule: String, CaseIterable, Codable, Identifiable, Hashable {
         case .jobPay, .livingCosts, .storeRent, .staffWages, .storeCosts, .gradingFees, .gradingTime, .rushPremium, .fakeCards, .rivalAtShow: 0.05
         case .rivalArcs: 1
         case .blackLabel: 0.001
-        case .rentRise, .priceTolerance, .incomeTax, .salesTax, .marketNews, .showTheft, .audits, .mysteryBuyback, .packLies: 0.01
+        case .rentRise, .priceTolerance, .incomeTax, .salesTax, .marketNews, .showTheft, .audits, .packLies: 0.01
         case .lostPackages, .carBreakIns, .packReturns: 0.005
         case .packShoppers: 1
         case .packBan: 7

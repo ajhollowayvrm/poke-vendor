@@ -225,10 +225,6 @@ struct PackOrder: Codable, Identifiable, Hashable {
     let value: Double
     /// The player made the opening video of this unit (Model/InfluencerPacks.swift). A unit has one video only.
     var filmed: Bool?
-    /// The share of market that the seller pays to take the pull back. Nil: no buyback.
-    var buyback: Double?
-    /// The days that the items take to ship after the player keeps them. Nil: the box is here already.
-    var shipDays: Int?
     var contents: MysteryContents
     /// The edition of the product. Nil: a product with no editions, or an order from before the editions.
     var edition: Int?
@@ -620,8 +616,6 @@ extension GameStore {
         var sellerName: String
         var category: LedgerEntry.Category
         var deliveryDays = 0
-        var buyback: Double?
-        var shipDays: Int?
     }
 
     /// The player buys the next unit of a run with a pool. The game makes the contents, takes the unit, takes the money,
@@ -659,7 +653,7 @@ extension GameStore {
                               tierName: run.disclosure == .none ? nil : run.shownTiers.first { $0.id == tier.id }?.name ?? tier.name,
                               seller: run.seller, sellerName: terms.sellerName, name: run.title, price: run.price,
                               boughtDay: data.day, arrivalDay: data.day + terms.deliveryDays, value: made.value,
-                              buyback: terms.buyback, shipDays: terms.shipDays, contents: made.contents,
+                              contents: made.contents,
                               edition: run.editionNumber)
         data.creator.orders.append(order)
         noteEditionPurchase(run.seller)

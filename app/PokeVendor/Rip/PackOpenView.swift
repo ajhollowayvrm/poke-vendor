@@ -81,18 +81,6 @@ struct PackOpenView: View {
                 } else {
                     Button { store.keepMystery(order.id); dismiss() } label: { Text("Keep").frame(maxWidth: .infinity) }
                         .primaryButton()
-                    if order.buyback != nil {
-                        let back = store.mysteryBuybackPrice(order)
-                        Button { store.sellBackMystery(order.id); dismiss() } label: {
-                            Text("Sell back ·\u{00A0}\(money(back))").frame(maxWidth: .infinity)
-                        }
-                        // The cost of the unit and the result of the sale, as on each sell surface.
-                        HStack(spacing: 4) {
-                            Text("Cost \(money(order.price))").foregroundStyle(Theme.muted)
-                            Text(signedMoney(back - order.price)).foregroundStyle(back - order.price >= -0.005 ? Theme.green : Theme.orange)
-                        }
-                        .font(.caption.monospacedDigit())
-                    }
                 }
             }
             .controlSize(.large)

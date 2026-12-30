@@ -1072,7 +1072,6 @@ The creator-economy build added these values. Each table is one file in `app/Pok
 |---|---|
 | `dropDeliveryDays` | `3` |
 | `dropDailyLimit` | `5` |
-| `dropBuyback` | `Balance.mysteryBuyback` |
 | `dropSellRate` | `0.02...0.10` |
 | `dropHype` | `0.2...2.5` |
 | `dropRestockDays` | `7...21` |
@@ -1409,7 +1408,6 @@ Starting cash applies to a new run only.
 | Audits | 1% | 0% to 10% |
 | Rival at your show | 25% | 0% to 60% |
 | Rival arcs | On | On or off |
-| Mystery shop buyback | 85% | 50% to 90% |
 | Shoppers on a pack listing | 20 | 5 to 60 |
 | Return chance | 1% | 0% to 5% |
 | Platform ban length | 28 days | 0 to 56 days |

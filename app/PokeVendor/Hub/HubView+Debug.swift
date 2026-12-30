@@ -233,14 +233,14 @@ extension HubView {
         if let i = args.firstIndex(of: "-route"), i + 1 < args.count {
             switch args[i + 1] {
             case "wallet": nav.path = [.wallet]
-            // The mystery shop with a ready rip and two boxes on the way. `-mysteryopen` opens the rip.
+            // The mystery shop with three boxes on the way. `-mysteryopen` opens a box that arrived.
             case "mystery":
                 store.addTestCash(2_000)
                 for id in ["any-huge", "crate-box", "vault-gold"] {
                     if let line = MysteryLine.catalog.first(where: { $0.id == id }) { store.buyMystery(line) }
                 }
                 nav.path = [.buy, .mysteryShop]
-            // Inventory with unopened mystery packs: a shop box, a ready rip, and a show pack. `-packopen` opens the show pack.
+            // Inventory with unopened mystery packs: two shop boxes on the way, and a show pack. `-packopen` opens the show pack.
             case "heldpacks":
                 store.addTestCash(2_000)
                 if !store.hasAccount { store.createAccount("ajrips") }

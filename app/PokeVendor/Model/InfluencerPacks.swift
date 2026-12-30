@@ -10,8 +10,6 @@ extension Balance {
     static let dropDeliveryDays = 3
     /// The units of one run that the player can buy in one day.
     static let dropDailyLimit = 5
-    /// The share of market that the influencer pays to take a pull back.
-    static var dropBuyback: Double { Balance.mysteryBuyback }
     /// The share of a run that NPC buyers take each day at a hype of 1. The game draws it when the run starts.
     static let dropSellRate = 0.02...0.10
     /// The limits of the hype of a run.
@@ -247,8 +245,7 @@ extension GameStore {
         if let block = dropBlock(runID) { return (nil, block + " You paid nothing.") }
         ensureEditionItems(runID)
         guard let run = packRun(runID), let person = dropSeller(run.seller) else { return (nil, "This run is not on sale now.") }
-        let terms = PackPurchase(sellerName: person.name, category: .singles, deliveryDays: atEvent ? 0 : Balance.dropDeliveryDays,
-                                 buyback: Balance.dropBuyback)
+        let terms = PackPurchase(sellerName: person.name, category: .singles, deliveryDays: atEvent ? 0 : Balance.dropDeliveryDays)
         guard let order = buyPackUnit(runID: runID, terms: terms) else {
             return (nil, "This unit is not available today. You paid nothing.")
         }

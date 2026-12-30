@@ -37,7 +37,7 @@ struct MysteryShopView: View {
             Button("Buy ·\u{00A0}\(money(line.price))") { buy(line) }
             Button("Cancel") {}
         } message: { line in
-            Text(line.kind == .vault ? "You see the pull now." : "It arrives in \(line.deliveryDays) days.")
+            Text("It arrives in \(line.deliveryDays) days.")
         }
         .sheet(item: $opened) { MysteryOpenView(order: $0) }
         .sheet(item: $odds) { OddsSheet(runID: $0.id) }
@@ -105,20 +105,15 @@ struct MysteryShopView: View {
             }
             Text("Each edition has \(size) units. The counts are exact. A flop makes the next Floor better. See Odds on a box for its edition.")
                 .font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading)
-            if kind == .vault {
-                Text("Buyback: \(Int(Balance.mysteryBuyback * 100))% of market. Kept cards ship in \(Balance.mysteryShipDays) days.")
-                    .font(.caption).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading)
-            }
         }
     }
 
     private func buy(_ line: MysteryLine) {
-        guard let order = store.buyMystery(line) else {
+        guard store.buyMystery(line) != nil else {
             message = store.canAffordBuy(line.price) ? "This box is not available today." : "You cannot pay for this box."
             return
         }
-        message = line.kind == .vault ? nil : "Ordered. It arrives in \(line.deliveryDays) days."
-        if line.kind == .vault { opened = order }
+        message = "Ordered. It arrives in \(line.deliveryDays) days."
     }
 }
 
@@ -196,12 +191,6 @@ struct MysteryOpenView: View {
             VStack(spacing: 8) {
                 if !done {
                     Button { shown = rows.count } label: { Text("Skip").frame(maxWidth: .infinity) }.primaryButton()
-                } else if order.buyback != nil {
-                    Button { store.keepMystery(order.id); dismiss() } label: { Text("Keep and ship").frame(maxWidth: .infinity) }
-                        .primaryButton()
-                    Button { store.sellBackMystery(order.id); dismiss() } label: {
-                        Text("Sell back ·\u{00A0}\(money(store.mysteryBuybackPrice(order)))").frame(maxWidth: .infinity)
-                    }
                 } else {
                     Button { store.keepMystery(order.id); dismiss() } label: { Text("Add to Inventory").frame(maxWidth: .infinity) }
                         .primaryButton()

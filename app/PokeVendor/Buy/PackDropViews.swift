@@ -220,8 +220,6 @@ struct PackDetailView: View {
             if let warning = store.dropStorageWarning {
                 Text(warning).font(.caption).foregroundStyle(Theme.orange)
             }
-            Text("Sell back: \(Int(Balance.dropBuyback * 100))% of market, after you open the unit.")
-                .font(.caption).foregroundStyle(Theme.muted)
             Button { confirm = true } label: {
                 Text("Buy one unit ·\u{00A0}\(money(run.price))").frame(maxWidth: .infinity)
             }

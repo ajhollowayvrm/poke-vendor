@@ -7,7 +7,7 @@ import Foundation
 /// One online mystery product.
 struct MysteryLine: Identifiable, Hashable {
     enum Kind: String, Codable, Hashable, CaseIterable {
-        /// A digital rip with published odds: one hit, a reveal at once, then keep it or sell it back.
+        /// A pack with one hit and published odds. It ships sealed.
         case vault
         /// Sealed product and loose packs with published odds. It ships.
         case crate
@@ -24,7 +24,7 @@ struct MysteryLine: Identifiable, Hashable {
 
         var blurb: String {
             switch self {
-            case .vault: "One hit per pack: a card or a slab. See it now. Keep it, or sell it back."
+            case .vault: "One hit per pack: a card or a slab. It ships sealed. No returns."
             case .crate: "Sealed product and packs only. The odds are on the label."
             case .anything: "Bulk, slabs, sealed boxes, supplies, junk. It can hold anything. No odds."
             }
@@ -51,7 +51,7 @@ struct MysteryLine: Identifiable, Hashable {
     let kind: Kind
     let name: String
     let price: Double
-    var deliveryDays: Int { kind == .vault ? 0 : price >= 500 ? 5 : 3 }
+    var deliveryDays: Int { price >= 500 ? 5 : 3 }
 
     /// The items that fill a unit of this line.
     var pool: PoolFilter {
@@ -82,9 +82,6 @@ struct MysteryLine: Identifiable, Hashable {
 }
 
 extension Balance {
-    /// The share of market that Rip Vault pays to take a pull back.
-    static var mysteryBuyback: Double { HouseRules.value(.mysteryBuyback) }
-    static let mysteryShipDays = 3
     /// Rip Vault and Sealed Crate: 60%, 28%, 10%, and 2% of each run. The EV is 0.90 of the price.
     static let mysteryLadder = PackLadder(id: "shop", name: "Shop", multiple: 50, rows: [
         .init(id: "floor", name: "Floor", per: 30, low: 0.25, high: 0.7),
@@ -129,8 +126,7 @@ extension GameStore {
         ensureShopRuns()
         guard let run = shopRun(line) else { return nil }
         let terms = PackPurchase(sellerName: line.kind.seller, category: line.kind == .vault ? .singles : .sealed,
-                                 deliveryDays: line.deliveryDays, buyback: line.kind == .vault ? Balance.mysteryBuyback : nil,
-                                 shipDays: line.kind == .vault ? Balance.mysteryShipDays : nil)
+                                 deliveryDays: line.deliveryDays)
         let order = buyPackUnit(runID: run.id, terms: terms, extras: line.kind == .anything ? Self.anythingExtras : nil)
         // The last unit of an edition opens the next edition.
         ensureShopRuns()
@@ -160,37 +156,15 @@ extension GameStore {
         }
     }
 
-    /// What the seller pays for a pull. A buyback takes the card as it is.
-    func mysteryBuybackPrice(_ order: PackOrder) -> Double {
-        guard let share = order.buyback else { return 0 }
-        let value = order.contents.cards.reduce(0) { $0 + $1.market } + order.contents.sealed.reduce(0) { $0 + market(of: $1) }
-        return (value * share * 100).rounded() / 100
-    }
-
-    func sellBackMystery(_ id: UUID) {
-        guard let i = data.creator.orders.firstIndex(where: { $0.id == id && $0.buyback != nil }) else { return }
-        let restore = payAsBuyer()
-        defer { restore() }
-        let order = data.creator.orders.remove(at: i)
-        let price = mysteryBuybackPrice(order)
-        addLedger(price, .sale, "Buyback · \(order.name) · \(order.sellerName)")
-        noteSale(price)
-        log("Sold a \(order.name.lowercased()) pull back to \(order.sellerName) for \(money(price)).", cash: price)
-        saveNow()
-    }
-
-    /// Moves the unit into the Inventory. A pull with ship days ships to the player. A box that arrived is already here.
+    /// Moves the unit into the Inventory. The unit arrived, so the items are here already.
     func keepMystery(_ id: UUID) {
         guard let i = data.creator.orders.firstIndex(where: { $0.id == id && $0.arrivalDay <= data.day }) else { return }
         let order = data.creator.orders.remove(at: i)
-        let status: ItemStatus? = order.shipDays.map { .arriving(daysLeft: $0, from: order.sellerName) }
         for var card in order.contents.cards {
-            card.status = status
             card.acquiredDay = data.day
             if card.grade == nil { data.raw.append(card) } else { data.slabs.append(card) }
         }
         for var item in order.contents.sealed {
-            item.status = status
             item.acquiredDay = data.day
             data.sealed.append(item)
         }

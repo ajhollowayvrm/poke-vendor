@@ -8,7 +8,7 @@ The Odds Engine also runs the packs of influencers, the packs of the player, and
 
 | Seller | Boxes | Contents | Delivery |
 |---|---|---|---|
-| Rip Vault | $15, $40, $100, $300, $1,000 | One card or slab | The player sees the pull immediately |
+| Rip Vault | $15, $40, $100, $300, $1,000 | One card or slab | 3 days, or 5 days for the $1,000 pack |
 | Sealed Crate | $30, $150, $900 | Loose packs or one sealed product | 3 days, or 5 days for the $900 box |
 | The Anything Box | $20, $75, $300 | Raw cards, slabs, sealed product, packs, bulk, supplies | 3 days |
 
@@ -45,13 +45,13 @@ The shop shows no odds and no Odds button. The hidden ladder is `Balance.anythin
 ## Rules
 
 - The game makes the contents at purchase and writes the save immediately. A relaunch does not change them.
-- Rip Vault pays 85% of the market value to buy a pull back. A kept card arrives in 3 days.
+- Each box is a physical box that ships sealed. No seller buys a pull back.
 - The price of a box is the cost basis of its cards and sealed product, split by market value. Bulk and supplies have no cost.
 - If the item pool cannot fill the next unit on a day, the shop does not sell the box on that day and takes no money.
 
 ## Screenshot aid
 
-`-route mystery` orders three boxes. `-mysteryopen` opens the Rip Vault pull.
+`-route mystery` orders three boxes. `-mysteryopen` opens a box that arrived.
 
 ## Unopened packs in Inventory
 
