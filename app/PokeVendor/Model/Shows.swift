@@ -444,21 +444,36 @@ extension GameStore {
         return item
     }
 
-    /// A mystery pack: the hit goes to Raw or Slabs with the price as its cost, and the filler goes to bulk.
-    func buyMysteryAtShow(_ pack: MysteryPack, hit: OwnedCard, filler: [CardPrint], fillerSlug: String, price: Double,
-                          vendor: String, at venue: String) {
-        var hit = hit
-        hit.acquiredDay = data.day
+    /// A mystery pack of a show vendor. The unit is taken from its run and saved unopened (`PackOrder`). The player
+    /// opens it in Inventory, or at once with `revealRepack`. The price is the cost of the hit.
+    @discardableResult
+    func buyMysteryAtShow(_ pack: MysteryPack, price: Double, vendor: String) -> PackOrder {
+        // Read the run first: the last unit of an edition closes it.
+        let run = repackRun(pack)
+        let unit = run?.sold ?? 0
+        let tierID = run.flatMap { run in run.nextDraw.map { run.tiers[$0.tierIndex].id } } ?? ""
+        var contents = openRepack(pack)
+        contents.hit.paid = price
         noteEditionPurchase(.vendor(pack.lineKey))
         addLedger(-price, .singles, "\(pack.name) · \(vendor)")
-        if hit.grade == nil { data.raw.append(hit) } else { data.slabs.append(hit) }
-        if !filler.isEmpty {
-            // A mystery pack is bought: its filler counts as bought, the same as its hit.
-            data.bulk.append(BulkGroup(ripID: UUID(), setSlug: fillerSlug, date: .now, cards: filler, day: data.day, pulled: false))
-        }
-        log("Opened a \(pack.name.lowercased()) from \(vendor): \(hit.print.name)\(hit.grade.map { " (\($0.label))" } ?? "") worth \(money(seenPrice(of: hit))).",
-            cash: -price)
+        let order = PackOrder(runID: run?.id ?? UUID(), unit: unit, tierID: tierID, tierName: nil, seller: .vendor(pack.lineKey),
+                              sellerName: vendor, name: pack.name, price: price, boughtDay: data.day, arrivalDay: data.day,
+                              value: contents.hit.market,
+                              contents: MysteryContents(cards: [contents.hit], bulk: contents.filler, bulkSlug: contents.fillerSlug),
+                              edition: pack.edition)
+        data.creator.orders.append(order)
+        log("Bought a \(pack.name.lowercased()) from \(vendor).", cash: -price)
         save()
+        return order
+    }
+
+    /// Opens an unopened pack of a show vendor: the items go to Inventory, and the reveal shows them.
+    func revealRepack(_ order: PackOrder) -> MysteryReveal? {
+        guard case .vendor(let key) = order.seller, let line = MysteryPack.line(key), let hit = order.contents.cards.first,
+              data.creator.orders.contains(where: { $0.id == order.id }) else { return nil }
+        keepMystery(order.id)
+        return MysteryReveal(pack: MysteryPack(tier: line.tier, price: order.price, edition: order.edition), price: order.price,
+                             filler: order.contents.bulk, hit: hit, order: order)
     }
 
     /// A trade: the player's item goes, and the other person's cards plus any cash come in.
@@ -3337,7 +3352,8 @@ final class ShowSession {
         nextVisitor()
     }
 
-    func buy(_ item: VendorItem, from vendor: Vendor) {
+    /// `openNow`: a mystery pack opens at the table. If not, it goes to Inventory unopened.
+    func buy(_ item: VendorItem, from vendor: Vendor, openNow: Bool = false) {
         let endDeal = beginDeal(from: vendor)
         defer { endDeal() }
         guard let v = vendors.firstIndex(where: { $0.id == vendor.id }),
@@ -3347,7 +3363,7 @@ final class ShowSession {
             return
         }
         buyGoods(item.goods, price: item.price, from: vendor.name, fake: item.fake, looksOff: item.looksOff,
-                 contentsKey: item.id.uuidString, caseUnits: item.caseUnits)
+                 contentsKey: item.id.uuidString, caseUnits: item.caseUnits, openNow: openNow)
         moveCash(vendor.id, item.price)
         raceCardBought(item)
         // An item from a rival's table goes on the watch list. A fake that comes out later is a receipt against the rival.
@@ -3376,7 +3392,7 @@ final class ShowSession {
     /// `fake` is the item's hidden truth, and `looksOff` means the player saw it, so they know what they bought.
     /// `contentsKey` names the listing that the player looked inside (`BoxContents`).
     func buyGoods(_ goods: VendorGoods, price: Double, from seller: String, fake: FakeTier? = nil, looksOff: Bool = false,
-                          credit: Double? = nil, contentsKey: String? = nil, caseUnits: Int? = nil) {
+                          credit: Double? = nil, contentsKey: String? = nil, caseUnits: Int? = nil, openNow: Bool = false) {
         let owned = ownedIDs()
         defer { carry(since: owned) }
         var named = VendorItem(goods: goods, price: price, market: nil)
@@ -3398,10 +3414,8 @@ final class ShowSession {
             justBought = store.buySealedAtShow(product, price: price, vendor: seller, at: venue.name, fake: fake, known: known,
                                                credit: credit, contentsKey: caseUnits == nil ? contentsKey : nil, caseUnits: caseUnits)
         case .mystery(let pack):
-            let contents = store.openRepack(pack)
-            store.buyMysteryAtShow(pack, hit: contents.hit, filler: contents.filler, fillerSlug: contents.fillerSlug,
-                                   price: price, vendor: seller, at: venue.name)
-            reveal = MysteryReveal(pack: pack, price: price, filler: contents.filler, hit: contents.hit)
+            let order = store.buyMysteryAtShow(pack, price: price, vendor: seller)
+            if openNow { reveal = store.revealRepack(order) } else { note = "\(pack.title) is in your Inventory, unopened." }
         }
         bought.append((credit == nil ? name : name + " (credit)", price))
     }
@@ -3830,6 +3844,8 @@ struct MysteryReveal: Identifiable {
     let price: Double
     let filler: [CardPrint]
     let hit: OwnedCard
+    /// The unit that was opened, for the opening video. Nil: a sponsor pack.
+    var order: PackOrder?
 }
 
 /// A saved card show day, meet, sale, opportunity, or store counter shift (docs/40-resume-events.md).

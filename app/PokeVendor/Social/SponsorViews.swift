@@ -86,7 +86,7 @@ struct SponsorInbox: View {
                 .font(.subheadline.weight(.semibold))
             if here {
                 HStack {
-                    if store.activeDeal?.id == packs.offerID {
+                    if store.hasAccount {
                         Button("Open on camera") { reveal = store.openSponsorPack(packs.id, onCamera: true) }
                             .buttonStyle(PillStyle(prominent: true))
                     }

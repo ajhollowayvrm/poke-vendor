@@ -304,25 +304,39 @@ extension GameStore {
     /// `reply` applies to a bad pack only. Nil: the video cannot go up (`packVideoBlock`), or the order is not here yet.
     @discardableResult
     func postPackVideo(orderID: UUID, reply: BadPackReply? = nil) -> PackVideoResult? {
-        guard let order = data.creator.orders.first(where: { $0.id == orderID }), order.arrivalDay <= data.day,
-              packVideoBlock(order) == nil, let person = dropSeller(order.seller) else { return nil }
+        guard let order = data.creator.orders.first(where: { $0.id == orderID }) else { return nil }
+        return postPackVideo(order: order, reply: reply)
+    }
+
+    /// The same for a unit that is open already. A unit of the mystery shop or of a show vendor has no influencer: no
+    /// reach, no perk, and no reply.
+    @discardableResult
+    func postPackVideo(order: PackOrder, reply: BadPackReply? = nil) -> PackVideoResult? {
+        guard order.arrivalDay <= data.day, packVideoBlock(order) == nil else { return nil }
+        let person = dropSeller(order.seller)
         let tier = dropTierIndex(order)
-        let usedReach = packReachReady(person.id)
-        let reachMult = usedReach ? packReachMult(person.id) : 1
+        let usedReach = person.map { packReachReady($0.id) } ?? false
+        let reachMult = usedReach ? person.map { packReachMult($0.id) } ?? 1 : 1
         let tierMult = Balance.packTierViews.indices.contains(tier) ? Balance.packTierViews[tier] : 1
-        let reply = isBadPack(order) ? reply : nil
+        let reply = person != nil && isBadPack(order) ? reply : nil
         // Perk 2 (Ripley): each pack opening video gets 25% more views (Model/Perks.swift).
         let perkViews = perkActive(.packViews) ? Balance.perkPackViews : 1
         // `gainReach: 1` takes the view multipliers out of the follower gain. `gainFactor` then gives the gain its own multiplier.
         let gainMult = reachMult * (tier >= Balance.packBigTier ? Balance.packBigTierGain : 1)
         let views = reachMult * tierMult * perkViews * (reply == .complain ? Balance.complainViews : 1)
         // Perk 1 (Maxx): two times the viral chance on an opening of the pack of the influencer with that perk.
-        let viral = person.perk.id == .viralChance && perkActive(.viralChance) ? Balance.perkViralFactor : 1
-        guard let post = postShort(seriesID: nil, subject: "Opened \(order.name) by \(person.name)", quality: Balance.packVideoQuality,
+        let viral = person?.perk.id == .viralChance && perkActive(.viralChance) ? Balance.perkViralFactor : 1
+        let subject = person.map { "Opened \(order.name) by \($0.name)" } ?? "Opened \(order.name) from \(order.sellerName)"
+        guard let post = postShort(seriesID: nil, subject: subject, quality: Balance.packVideoQuality,
                                    long: false, finale: false, gainFactor: gainMult, reachFactor: views, viralFactor: viral,
                                    gainReach: 1) else { return nil }
         noteAudience([.hype: 1])
-        if let i = data.creator.orders.firstIndex(where: { $0.id == orderID }) { data.creator.orders[i].filmed = true }
+        if let i = data.creator.orders.firstIndex(where: { $0.id == order.id }) { data.creator.orders[i].filmed = true }
+        guard let person else {
+            saveNow()
+            return PackVideoResult(views: post.views, followerChange: post.followerChange, reachMult: 1, tierMult: tierMult,
+                                   usedReach: false, reply: nil)
+        }
         if usedReach { updateInfluencer(person.id) { $0.packVideoDay = data.day } }
         switch reply {
         case .complain:

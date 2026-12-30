@@ -240,6 +240,15 @@ extension HubView {
                     if let line = MysteryLine.catalog.first(where: { $0.id == id }) { store.buyMystery(line) }
                 }
                 nav.path = [.buy, .mysteryShop]
+            // Inventory with unopened mystery packs: a shop box, a ready rip, and a show pack. `-packopen` opens the show pack.
+            case "heldpacks":
+                store.addTestCash(2_000)
+                if !store.hasAccount { store.createAccount("ajrips") }
+                for id in ["any-medium", "vault-silver"] {
+                    if let line = MysteryLine.catalog.first(where: { $0.id == id }) { store.buyMystery(line) }
+                }
+                store.buyMysteryAtShow(MysteryPack(tier: .vintage, price: 35), price: 35, vendor: "Test dealer")
+                nav.path = [.inventory(.sealed)]
             // A raw card's detail, with a social account, so the Flex post and Sale post tiles show.
             case "cardtiles":
                 if !store.hasAccount { store.createAccount("ajrips") }

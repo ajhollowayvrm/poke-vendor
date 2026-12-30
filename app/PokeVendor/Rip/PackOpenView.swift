@@ -11,7 +11,6 @@ struct PackOpenView: View {
     let order: PackOrder
     @State private var tierShown = false
     @State private var shown = 0
-    @State private var video: PackVideoResult?
 
     private struct Row: Identifiable {
         let id: UUID
@@ -150,13 +149,25 @@ struct PackOpenView: View {
     private func result(total: Double) -> some View {
         Text("Total about \(money(total))").font(.title3.monospacedDigit().weight(.semibold))
             .foregroundStyle(total >= order.price ? Theme.green : Theme.orange)
+        PackVideoBox(order: order)
+    }
+}
+
+/// The opening video of one unit: the buttons that post it, and then its views.
+struct PackVideoBox: View {
+    @Environment(GameStore.self) private var store
+    let order: PackOrder
+    @State private var video: PackVideoResult?
+
+    var body: some View {
         if let video {
             DetailBox(title: "Your video") {
                 Text("\(video.views.formatted()) views ·\u{00A0}\(video.followerChange >= 0 ? "+" : "")\(video.followerChange.formatted()) followers")
                     .font(.subheadline.monospacedDigit())
-                Text(video.usedReach
-                     ? "Reach of \(order.sellerName): ×\(video.reachMult.formatted(.number.precision(.fractionLength(2)))). Tier: ×\(video.tierMult.formatted(.number.precision(.fractionLength(1))))."
-                     : "The reach of \(order.sellerName) counts one time each \(Balance.packVideoEvery) days. Tier: ×\(video.tierMult.formatted(.number.precision(.fractionLength(1)))).")
+                let tier = "Tier: ×\(video.tierMult.formatted(.number.precision(.fractionLength(1))))."
+                Text(store.dropSeller(order.seller) == nil ? tier
+                     : video.usedReach ? "Reach of \(order.sellerName): ×\(video.reachMult.formatted(.number.precision(.fractionLength(2)))). \(tier)"
+                     : "The reach of \(order.sellerName) counts one time each \(Balance.packVideoEvery) days. \(tier)")
                     .font(.caption).foregroundStyle(Theme.muted)
                 if video.reply == .complain {
                     Text("Relationship \(Balance.complainRelationship). People talk about your complaint.").font(.caption).foregroundStyle(Theme.orange)
@@ -167,7 +178,7 @@ struct PackOpenView: View {
         } else if order.filmed != true {
             DetailBox(title: "Opening video") {
                 let block = store.packVideoBlock(order)
-                if store.isBadPack(order) {
+                if store.dropSeller(order.seller) != nil, store.isBadPack(order) {
                     Text("This unit is worth less than half of the price. Select your reply on video.")
                         .font(.caption).foregroundStyle(Theme.muted)
                     HStack {
@@ -185,7 +196,7 @@ struct PackOpenView: View {
     }
 
     private func post(_ reply: BadPackReply?) {
-        guard let result = store.postPackVideo(orderID: order.id, reply: reply) else { return }
+        guard let result = store.postPackVideo(order: order, reply: reply) else { return }
         withAnimation { video = result }
         Haptics.tap(.light)
     }

@@ -7,6 +7,8 @@ struct GoodsRow: View {
     let canAfford: Bool
     let buy: () -> Void
     let ask: () -> Void
+    /// A mystery pack only: buy it and open it at once.
+    var buyAndOpen: (() -> Void)? = nil
     /// Why the spotter marked the item (Model/Spotter.swift). Nil: no mark.
     var spotter: String? = nil
     @State private var checked = false
@@ -51,9 +53,12 @@ struct GoodsRow: View {
                     }
                 }
                 HStack(spacing: 8) {
-                    Button(isMystery ? "Buy and open" : "Buy", action: buy)
+                    Button("Buy", action: buy)
                         .buttonStyle(PillStyle(prominent: true))
                         .disabled(!canAfford)
+                    if isMystery, let buyAndOpen {
+                        Button("Buy and open", action: buyAndOpen).buttonStyle(PillStyle()).disabled(!canAfford)
+                    }
                     if !isMystery {
                         Button(item.askedForDeal ? "Asked" : "Ask for a deal", action: ask).buttonStyle(PillStyle())
                             .disabled(item.askedForDeal)
@@ -146,6 +151,7 @@ struct MysteryPackArt: View {
 /// Opening a mystery pack: the filler cards turn over one by one, then the hit.
 struct MysteryRevealView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(GameStore.self) private var store
     let reveal: MysteryReveal
     @State private var shown = 0
     @State private var burst = false
@@ -155,45 +161,52 @@ struct MysteryRevealView: View {
     private var cost: Double { reveal.price > 0 ? reveal.price : reveal.pack.price }
 
     var body: some View {
-        VStack(spacing: 16) {
-            Text(reveal.pack.title).font(.title3.bold()).padding(.top, 36)
-            Text(reveal.price > 0 ? "You paid \(money(reveal.price))." : "A free pack from a sponsor.").font(.subheadline).foregroundStyle(Theme.muted)
-            if !reveal.filler.isEmpty {
-                HStack(spacing: 8) {
-                    ForEach(Array(reveal.filler.enumerated()), id: \.offset) { i, print in
-                        FlipCard(angle: i < shown ? 0 : 180, front: CardFace(card: RipCard(print: print, energy: nil)), back: CardBack())
-                            .aspectRatio(63.0 / 88.0, contentMode: .fit)
-                            .frame(width: 64, height: 89)
+        VStack(spacing: 0) {
+            // The video box can make the content taller than a small screen.
+            ScrollView {
+                VStack(spacing: 16) {
+                    Text(reveal.pack.title).font(.title3.bold()).padding(.top, 36)
+                    Text(reveal.price > 0 ? "You paid \(money(reveal.price))." : "A free pack from a sponsor.").font(.subheadline).foregroundStyle(Theme.muted)
+                    if !reveal.filler.isEmpty {
+                        HStack(spacing: 8) {
+                            ForEach(Array(reveal.filler.enumerated()), id: \.offset) { i, print in
+                                FlipCard(angle: i < shown ? 0 : 180, front: CardFace(card: RipCard(print: print, energy: nil)), back: CardBack())
+                                    .aspectRatio(63.0 / 88.0, contentMode: .fit)
+                                    .frame(width: 64, height: 89)
+                            }
+                        }
+                        .frame(height: 89)
+                        .padding(.horizontal, 16)
+                    }
+                    FlipCard(angle: shown >= total ? 0 : 180, front: CardFace(card: RipCard(print: reveal.hit.print, energy: nil)), back: CardBack())
+                        .frame(width: 180, height: 251)
+                        .shadow(color: .black.opacity(0.5), radius: 12, y: 8)
+                        // An overlay, so the burst does not take up room in the layout.
+                        .overlay {
+                            if burst {
+                                SparkleBurst(tier: reveal.hit.seen >= cost ? .big : .small).frame(width: 500, height: 500)
+                            }
+                        }
+                    if shown >= total {
+                        VStack(spacing: 4) {
+                            Text(reveal.hit.print.name).font(.headline)
+                            if let grade = reveal.hit.grade {
+                                Text(grade.label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.cyan)
+                            } else {
+                                RawLooks(condition: reveal.hit.condition)
+                            }
+                            Text("Worth \(quoteText(reveal.hit.seen, spread: reveal.hit.quoteSpread))").font(.title3.monospacedDigit().weight(.semibold))
+                                .foregroundStyle(reveal.hit.seen >= cost ? Theme.green : Theme.orange)
+                            Text(reveal.hit.seen >= cost ? "A win." : "Most mystery packs lose money.")
+                                .font(.caption).foregroundStyle(Theme.muted)
+                        }
+                        .transition(.opacity)
+                        if let order = reveal.order { PackVideoBox(order: order).padding(.horizontal, 16) }
                     }
                 }
-                .frame(height: 89)
-                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity)
             }
-            FlipCard(angle: shown >= total ? 0 : 180, front: CardFace(card: RipCard(print: reveal.hit.print, energy: nil)), back: CardBack())
-                .frame(width: 180, height: 251)
-                .shadow(color: .black.opacity(0.5), radius: 12, y: 8)
-                // An overlay, so the burst does not take up room in the layout.
-                .overlay {
-                    if burst {
-                        SparkleBurst(tier: reveal.hit.seen >= cost ? .big : .small).frame(width: 500, height: 500)
-                    }
-                }
-            if shown >= total {
-                VStack(spacing: 4) {
-                    Text(reveal.hit.print.name).font(.headline)
-                    if let grade = reveal.hit.grade {
-                        Text(grade.label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.cyan)
-                    } else {
-                        RawLooks(condition: reveal.hit.condition)
-                    }
-                    Text("Worth \(quoteText(reveal.hit.seen, spread: reveal.hit.quoteSpread))").font(.title3.monospacedDigit().weight(.semibold))
-                        .foregroundStyle(reveal.hit.seen >= cost ? Theme.green : Theme.orange)
-                    Text(reveal.hit.seen >= cost ? "A win." : "Most mystery packs lose money.")
-                        .font(.caption).foregroundStyle(Theme.muted)
-                }
-                .transition(.opacity)
-            }
-            Spacer()
+            .scrollBounceBehavior(.basedOnSize)
             Button { dismiss() } label: { Text(shown >= total ? "Done" : "Skip").frame(maxWidth: .infinity) }
                 .primaryButton()
                 .controlSize(.large)

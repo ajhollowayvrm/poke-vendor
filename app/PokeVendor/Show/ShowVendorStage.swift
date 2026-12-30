@@ -214,6 +214,7 @@ struct VendorStage: View {
     private func row(_ item: VendorItem) -> some View {
         GoodsRow(item: item, tool: store.data.centeringTool, canAfford: store.canAfford(item.price),
                  buy: { withAnimation { session.buy(item, from: vendor) } },
-                 ask: { session.askForDeal(item, from: vendor) }, spotter: session.spotterReason(item))
+                 ask: { session.askForDeal(item, from: vendor) },
+                 buyAndOpen: { withAnimation { session.buy(item, from: vendor, openNow: true) } }, spotter: session.spotterReason(item))
     }
 }

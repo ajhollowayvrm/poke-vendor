@@ -443,10 +443,12 @@ extension GameStore {
 
     // MARK: Mystery packs of a sponsor
 
-    /// Opens one pack of a sponsor. `onCamera` posts it as a sponsored video. Returns the reveal.
+    /// Opens one pack of a sponsor. `onCamera` posts a video: a sponsored video during the deal of that sponsor, and a
+    /// normal video at other times. Returns the reveal.
     func openSponsorPack(_ id: UUID, onCamera: Bool) -> MysteryReveal? {
         guard let p = sponsorBook.packs.first(where: { $0.id == id }), p.left > 0, data.day >= p.arrivalDay,
-              !onCamera || activeDeal?.id == p.offerID else { return nil }
+              !onCamera || activeDeal?.id == p.offerID || (hasAccount && shortBlock(nil, long: false) == nil) else { return nil }
+        let paid = onCamera && activeDeal?.id == p.offerID
         let sponsor = Sponsor.id(p.sponsorID)
         let pack = p.pack
         var result = openRepack(pack)
@@ -460,10 +462,13 @@ extension GameStore {
         hit.acquiredDay = data.day
         if hit.grade != nil { data.slabs.append(hit) } else { data.raw.append(hit) }
         data.bulk.append(BulkGroup(ripID: UUID(), setSlug: result.fillerSlug, date: .now, cards: result.filler, day: data.day, pulled: false))
-        takeSponsorPack(id, risk: !onCamera)
+        takeSponsorPack(id, risk: !paid)
         log("Opened a \(pack.name.lowercased()) from \(sponsor?.name ?? "a sponsor"): \(hit.print.name).")
-        if onCamera {
+        if paid {
             post(.sponsored, subject: "\(sponsor?.name ?? "Sponsor"): \(hit.print.name)", value: hit.market, sponsorVideo: true)
+        } else if onCamera {
+            postShort(seriesID: nil, subject: "Opened a \(pack.name.lowercased()) from \(sponsor?.name ?? "a sponsor")",
+                      quality: Balance.packVideoQuality, long: false, finale: false)
         }
         save()
         return MysteryReveal(pack: pack, price: 0, filler: result.filler, hit: hit)

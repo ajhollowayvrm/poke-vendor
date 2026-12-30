@@ -10,7 +10,7 @@ enum InventoryTab: String, CaseIterable, Hashable {
 
 /// The type chips of Inventory (docs/66-inventory-by-place.md, Part 2).
 enum ItemKind: String, CaseIterable, Hashable {
-    case all = "All", sealed = "Sealed", raw = "Raw", slabs = "Slabs"
+    case all = "All", sealed = "Sealed", raw = "Raw", slabs = "Slabs", packs = "Packs"
 }
 
 /// The owner filter. Only the Store place shows it, because only the store mixes the two owners.
@@ -276,7 +276,12 @@ struct InventoryView: View {
                         ShelfPicture()
                         SetPollRow()
                     }
-                    rows(groups(scan, place: here), place: here)
+                    // Unopened mystery packs are at home (Inventory/HeldPacks.swift).
+                    let packs = here == .home && area == nil ? shownPacks : []
+                    let list = groups(scan, place: here)
+                    if !packs.isEmpty { HeldPackRows(packs: packs) }
+                    // No empty text under the packs when they are all that is at home.
+                    if packs.isEmpty || !list.allSatisfy(\.isEmpty) { rows(list, place: here) }
                     if area == nil {
                         collectionRow
                         spaceLink(.packStudio, icon: "shippingbox", title: "Pack Studio",
@@ -337,6 +342,8 @@ struct InventoryView: View {
             let top = store.data.raw.filter { $0.status == nil && !$0.setAside }.sorted(byKey: \.seen, by: >).prefix(3)
             if !top.isEmpty { gradeIDs = GradeRequest(ids: Set(top.map(\.id))) }
         }
+        // Screenshot aid: `-packs` picks the Packs chip.
+        .onAppear { if ProcessInfo.processInfo.arguments.contains("-packs") { kind = .packs } }
         // Screenshot aid: `-select` opens select mode with the first free stack of the type selected.
         .onAppear {
             guard ProcessInfo.processInfo.arguments.contains("-select"), !selecting else { return }
@@ -345,6 +352,7 @@ struct InventoryView: View {
             case .sealed: store.data.sealed.first { $0.status == nil && !$0.setAside }.map { store.mates(of: $0).map(\.id) } ?? []
             case .slabs: store.data.slabs.first { $0.status == nil && !$0.setAside }.map { store.mates(of: $0).map(\.id) } ?? []
             case .raw, .all: store.data.raw.first { $0.status == nil && !$0.setAside }.map { store.mates(of: $0).map(\.id) } ?? []
+            case .packs: []
             }
             selection = Set(first)
         }
@@ -385,7 +393,8 @@ struct InventoryView: View {
         VStack(alignment: .leading, spacing: 8) {
             // The chips wrap at large text. Each one looks small, and its hit area is 44 pt high.
             FlowRows(spacing: 6) {
-                ForEach(ItemKind.allCases, id: \.self) { k in
+                // The back room screen moves items. A pack does not move.
+                ForEach(ItemKind.allCases.filter { $0 != .packs || area == nil }, id: \.self) { k in
                     Button { kind = k } label: {
                         Text(k.rawValue)
                             .font(.subheadline)
@@ -677,6 +686,7 @@ struct InventoryView: View {
             case .slabs: "Graded cards show here. Select raw cards and tap Grade."
             case .raw: "Hits from your rips and bought singles show here."
             case .all: "Nothing at home. Buy some product from the hub."
+            case .packs: "Unopened mystery packs show here. Buy one online or at a show."
             }
         case .store: return "Nothing in the store. Move items to the floor or the back room."
         case .unit: return "Nothing in the unit."
@@ -694,7 +704,9 @@ struct InventoryView: View {
             .sorted(byKey: \.seen, by: >).prefix(60)
         // A plain stack: SetSections keeps the rows lazy in each set group. A LazyVStack here nests lazy stacks, and the last groups stay blank until the page scrolls.
         return VStack(spacing: 0) {
-            if sealed.isEmpty && cards.isEmpty { EmptyTab(text: "No item matches “\(search)”.") }
+            let packs = store.heldPacks.filter { hit("\($0.name) \($0.seller) mystery pack") }
+            if sealed.isEmpty && cards.isEmpty && packs.isEmpty { EmptyTab(text: "No item matches “\(search)”.") }
+            if !packs.isEmpty { HeldPackRows(packs: packs) }
             // The results show by set too, newest set first, the most valuable first inside each set.
             let found: [FoundRow] = sealed.map { .sealed($0) } + cards.map { .card($0) }
             SetSections(items: found, list: "inventory.search", slug: \.setSlug) { row in
@@ -906,7 +918,14 @@ struct InventoryView: View {
             scan.cards.append((card, at))
             scan.counts[at.place, default: 0] += 1
         }
+        scan.counts[.home, default: 0] += store.heldPacks.reduce(0) { $0 + $1.count }
         return scan
+    }
+
+    /// The packs that the type chip and the filter show. A pack has one state to filter: on its way.
+    private var shownPacks: [HeldPack] {
+        guard kind == .all || kind == .packs else { return [] }
+        return store.heldPacks.filter { filter == .all || (filter == .arriving && $0.arrivalDay > store.day) }
     }
 
     private func passes(_ item: some Tagged, listing: Listing?, at: ItemPlacement) -> Bool {

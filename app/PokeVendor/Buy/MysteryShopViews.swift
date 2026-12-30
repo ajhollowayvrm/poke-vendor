@@ -187,6 +187,7 @@ struct MysteryOpenView: View {
                         if let band = order.tierName { Text(band).font(.title2.bold()).foregroundStyle(Theme.cyan) }
                         Text("Total about \(money(total))").font(.title3.monospacedDigit().weight(.semibold))
                             .foregroundStyle(total >= order.price ? Theme.green : Theme.orange)
+                        PackVideoBox(order: order).padding(.horizontal, 16)
                     }
                 }
                 .frame(maxWidth: .infinity)

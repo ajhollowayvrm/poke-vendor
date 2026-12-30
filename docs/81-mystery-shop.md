@@ -52,3 +52,10 @@ The shop shows no odds and no Odds button. The hidden ladder is `Balance.anythin
 ## Screenshot aid
 
 `-route mystery` orders three boxes. `-mysteryopen` opens the Rip Vault pull.
+
+## Unopened packs in Inventory
+
+The **Packs** chip of Inventory shows each mystery pack that the player owns and did not open (`Inventory/HeldPacks.swift`): boxes of the mystery shop, influencer packs, show packs, and sponsor packs. The packs that the player makes to sell stay in the Pack Studio.
+
+- At a show, **Buy** saves the pack unopened. **Buy and open** opens it at the table.
+- Each pack can get an opening video (`PackVideoBox`). A sponsor pack is filmed as it opens (**Open on camera**).
