@@ -456,6 +456,11 @@ it, so the box shows the progress toward 20:
   the box has the status "In your grading box". It stays home: no sell,
   list, shelf, show, or trade path offers it. **Leave box** takes it
   out.
+- **In the rip**, the card panel has a **Grade** button, which reads **Grading** when marked (AJ,
+  2026-12-29). It puts the card that shows in the box, and a second tap
+  takes it out. A common card comes out of the bulk as a raw card, and
+  goes back when the player takes the mark off. A Rip & Ship rip and a
+  giveaway card have no button.
 - The Raw and Grading tabs show the box: the count against 20, the Value
   Bulk fee for the cards in it, and the cards whose PSA 10 price is over
   the $500 cap, which PSA could upcharge.

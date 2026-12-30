@@ -604,12 +604,19 @@ struct RipView: View {
         VStack(spacing: 10) {
             let sealed = model.phase == .sealed && model.mode == .normal
             let shown = sealed ? nil : infoCard.flatMap { card in model.allCards.contains { $0.id == card.id } ? card : nil }
+            let grading = model.shipOrderID == nil ? shown.flatMap { model.store?.ripGrading($0, ripID: model.ripID) } : nil
             CardInfo(card: shown,
                      tool: model.centeringTool,
                      shipsTo: model.shipBuyer,
                      canPalm: shown.map { model.canPalm($0) } ?? false,
                      onPalm: { palmAsk = shown },
                      masterHit: shown.flatMap { model.masterHits[$0.id] },
+                     grading: grading,
+                     onGrade: {
+                         guard let shown, let grading else { return }
+                         model.store?.setRipGrading(shown, ripID: model.ripID, on: !grading)
+                         Haptics.tap()
+                     },
                      hint: !sealed ? "Tap the card to reveal it."
                          : model.willCombine && model.packsLeft > 1 ? "Hits only. One swipe opens all \(model.packsLeft) packs."
                          : "Tap or swipe across the top of the pack to open it.",

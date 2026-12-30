@@ -120,6 +120,9 @@ struct CardInfo: View {
     var onPalm: () -> Void = {}
     /// The binder that this card fills a slot of (RipModel.masterHits). Nil: not a master set hit.
     var masterHit: String?
+    /// The card is in the grading box. Nil: it cannot go in it, so the button does not show.
+    var grading: Bool?
+    var onGrade: () -> Void = {}
     let hint: String
     @Binding var gradesOpen: Bool
 
@@ -146,8 +149,10 @@ struct CardInfo: View {
                     .font(.caption.monospaced())
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 Spacer(minLength: 4)
                 if let card, card.print != nil { WearText(wear: card.condition.wear).lineLimit(1) }
+                gradeButton
             }
             if let masterHit { MasterHitBanner(binder: masterHit) }
             cutLine
@@ -167,6 +172,27 @@ struct CardInfo: View {
         .padding(12)
         .background(Theme.surface)
         .framed()
+    }
+
+    /// Marks the card for grading. It keeps its space when it does not show, so the panel does not move.
+    private var gradeButton: some View {
+        Button(action: onGrade) {
+            HStack(spacing: 3) {
+                Image(systemName: grading == true ? "checkmark.seal.fill" : "seal")
+                Text(grading == true ? "Grading" : "Grade")
+            }
+                .font(.caption.weight(.semibold))
+                .fixedSize()
+                .padding(.horizontal, 8)
+                .padding(.vertical, 5)
+                .foregroundStyle(grading == true ? Theme.orange : Theme.cyan)
+                .background(Capsule().strokeBorder(grading == true ? Theme.orange : Theme.cyan.opacity(0.6)))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(grading == true ? "Marked for grading. Tap to take the mark off." : "Mark for grading")
+        .opacity(grading == nil ? 0 : 1)
+        .disabled(grading == nil)
     }
 
     /// "Ships to" under the price of every card. A big hit also gets a small, muted palm option: never the main button.

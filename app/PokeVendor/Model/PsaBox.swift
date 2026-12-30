@@ -43,6 +43,64 @@ extension GameStore {
         save()
     }
 
+    // MARK: From the rip (docs/10-grading.md, The grading box)
+
+    /// Whether a card that a rip just showed is in the box. Nil: the card cannot go in it, for example a basic Energy, a
+    /// card that goes to a buyer, or a card that is in the giveaway pile. A hit is a raw card from the moment its pack
+    /// opens. Any other card waits in the bulk of the rip.
+    func ripGrading(_ card: RipCard, ripID: UUID) -> Bool? {
+        guard let print = card.print else { return nil }
+        if let owned = data.raw.first(where: { $0.id == card.id }) {
+            if owned.status == .inPsaBox { return true }
+            return owned.status == nil && !owned.inCollection && !owned.isKnownFake ? false : nil
+        }
+        return !card.isHit && ripBulkIndex(print, ripID: ripID) != nil ? false : nil
+    }
+
+    /// Puts a card of the rip in the box, or takes it out. A bulk card comes out of the bulk as a raw card with the
+    /// condition that the rip showed, and goes back to the bulk when the player takes the mark off.
+    func setRipGrading(_ card: RipCard, ripID: UUID, on: Bool) {
+        guard let print = card.print, ripGrading(card, ripID: ripID) == !on else { return }
+        if on {
+            if data.raw.contains(where: { $0.id == card.id }) {
+                addToPsaBox([card.id])
+                return
+            }
+            guard let g = ripBulkIndex(print, ripID: ripID),
+                  let c = data.bulk[g].cards.firstIndex(where: { MasterSet.key($0) == MasterSet.key(print) }) else { return }
+            let group = data.bulk[g]
+            var owned = OwnedCard(id: card.id, print: print, setSlug: group.setSlug, acquired: group.date, paid: nil, ripID: ripID,
+                                  condition: card.condition, acquiredDay: group.day)
+            owned.copyError = card.copyError
+            owned.pulled = true
+            data.bulk[g].cards.remove(at: c)
+            if data.bulk[g].cards.isEmpty { data.bulk.remove(at: g) }
+            data.raw.append(owned)
+            inheritChallenge(from: group.id, [owned.id])
+            addToPsaBox([owned.id])
+        } else if !card.isHit, let owned = data.raw.first(where: { $0.id == card.id }) {
+            data.raw.removeAll { $0.id == card.id }
+            if let g = data.bulk.firstIndex(where: { $0.ripID == ripID && $0.setSlug == owned.setSlug && $0.shipOrder == nil }) {
+                data.bulk[g].cards.append(print)
+                inheritChallenge(from: card.id, [data.bulk[g].id])
+            } else {
+                var group = BulkGroup(ripID: ripID, setSlug: owned.setSlug, date: owned.acquired, cards: [print], day: owned.acquiredDay)
+                group.pulled = true
+                data.bulk.append(group)
+                inheritChallenge(from: card.id, [group.id])
+            }
+            save()
+        } else {
+            removeFromPsaBox([card.id])
+        }
+    }
+
+    /// The bulk group of the rip that holds a copy of this print.
+    private func ripBulkIndex(_ print: CardPrint, ripID: UUID) -> Int? {
+        let key = MasterSet.key(print)
+        return data.bulk.firstIndex { $0.ripID == ripID && Self.bulkCanFill($0) && $0.cards.contains { MasterSet.key($0) == key } }
+    }
+
     /// Why the box cannot go to PSA as a Value Bulk order now, or nil when it can.
     var psaBoxBlock: String? {
         guard let tier = psaBulkTier else { return "PSA has no bulk level." }
