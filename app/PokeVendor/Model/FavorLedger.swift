@@ -169,12 +169,13 @@ extension GameStore {
 
     // MARK: - Options
 
-    /// The raw cards and slabs that the player can lend or hand over: at home, with no status, and not set aside.
+    /// The raw cards and slabs that the player can lend or hand over: at home, with no status, and not set aside. A card
+    /// to hand over can also be on a listing that can come down.
     func favorCards(_ id: String, _ kind: InfluencerFavorKind) -> [OwnedCard] {
         guard let person = Influencer.id(id), kind.needsCard else { return [] }
         let pool = kind == .lendCard ? data.raw + data.slabs : data.raw
         return pool.filter { card in
-            guard card.status == nil, !card.setAside, !card.pc, !card.inMasterSet, !card.inShowcase, card.fake == nil || !card.isKnownFake,
+            guard kind == .findCard ? card.status.isSellable : card.status == nil, !card.setAside, !card.pc, !card.inMasterSet, !card.inShowcase, card.fake == nil || !card.isKnownFake,
                   !card.isMissing, card.fromStore != true, card.market >= Balance.favorCardMin else { return false }
             if kind == .lendCard { return true }
             // A found card must be in the niche of the influencer.
@@ -207,7 +208,7 @@ extension GameStore {
                 detail = "The card is away for \(Balance.influencerLendDays) days. You cannot sell it in that time. A card worth \(money(Balance.favorLendBig)) or more has 1 more value."
                 if reason == nil, favorCards(id, kind).isEmpty { reason = "You have no free card worth \(money(Balance.favorCardMin)) or more." }
             case .findCard:
-                detail = "\(person.name) pays market for a card in their niche (\(person.nicheText))."
+                detail = "\(person.name) pays market for a card in their niche (\(person.nicheText)). A listed card comes off its listing."
                 if reason == nil, favorCards(id, kind).isEmpty { reason = "You have no free raw card in their niche worth \(money(Balance.favorCardMin)) or more." }
             case .appearAtEvent:
                 detail = "It takes \(formatHours(Balance.favorEventHours))."
@@ -251,9 +252,11 @@ extension GameStore {
             let pay = ShowSession.round(card.market)
             registerPokedex()
             data.raw.removeAll { $0.id == card.id }
+            data.fbOffers.removeAll { $0.itemID == card.id }
             addLedger(pay, .sale, "\(card.print.name) · favor for \(person.name)")
             addReceipt(name: card.print.name, venue: person.name, price: pay, net: pay, paid: card.paid, ids: [card.id])
             line = "\(person.name) paid \(money(pay)) for the \(card.print.name)."
+                + (card.status == nil ? "" : " Its listing came down.")
         case .appearAtEvent:
             guard spendHours(Balance.favorEventHours) else { return nil }
             line = "You appeared at the event of \(person.name)."

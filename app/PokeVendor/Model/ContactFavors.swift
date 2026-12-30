@@ -215,6 +215,7 @@ extension GameStore {
             let pay = min(price, ShowSession.round(card.market))
             registerPokedex()
             data.raw.removeAll { $0.id == card.id }
+            data.fbOffers.removeAll { $0.itemID == card.id }
             addLedger(pay, .sale, "\(print.name) · favor for \(who)")
             addReceipt(name: print.name, venue: who, price: pay, net: pay, paid: card.paid, ids: [card.id])
             return finishFavor(i, extra: "\(who) paid \(money(pay)) for the \(print.name).")

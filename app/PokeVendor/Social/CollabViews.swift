@@ -289,6 +289,7 @@ struct FavorLedgerView: View {
     /// The influencer whose favors the player can do here. Nil: the ledger only.
     var focus: String?
     @State private var picking: InfluencerFavorKind?
+    @State private var showAllFavorCards = false
     @State private var done: String?
 
     var body: some View {
@@ -336,14 +337,22 @@ struct FavorLedgerView: View {
     private func cards(_ person: Influencer, _ kind: InfluencerFavorKind) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(kind == .lendCard ? "Choose the card to lend:" : "Choose the card to hand over:").font(.caption).foregroundStyle(Theme.muted)
-            ForEach(store.favorCards(person.id, kind).prefix(8)) { card in
+            let all = store.favorCards(person.id, kind)
+            ForEach(all.prefix(showAllFavorCards ? all.count : 8)) { card in
                 Button {
                     Haptics.tap(.light)
                     picking = nil
+                    showAllFavorCards = false
                     done = store.doInfluencerFavor(person.id, kind, cardID: card.id)
                 } label: {
                     HStack {
-                        Text(card.grade == nil ? card.print.name : "\(card.print.name) · slab").font(.caption).foregroundStyle(Theme.text)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(card.grade == nil ? card.print.name : "\(card.print.name) · slab").font(.caption).foregroundStyle(Theme.text)
+                            if kind == .findCard { CostLine(card.id, offer: ShowSession.round(card.market)) }
+                            if let note = card.status.listedNote {
+                                Text(note).font(.caption2).foregroundStyle(Theme.orange)
+                            }
+                        }
                         Spacer()
                         Text(money(card.market)).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                     }
@@ -351,6 +360,10 @@ struct FavorLedgerView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(RowPressStyle())
+            }
+            if all.count > 8, !showAllFavorCards {
+                Button("Show all \(all.count)") { showAllFavorCards = true }
+                    .font(.caption).foregroundStyle(Theme.cyan)
             }
         }
         .padding(.leading, 28)
