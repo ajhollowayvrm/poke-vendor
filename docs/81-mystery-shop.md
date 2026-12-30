@@ -59,5 +59,7 @@ The **Packs** chip of Inventory shows each mystery pack that the player owns and
 
 - At a show, **Buy** saves the pack unopened. **Buy and open** opens it at the table.
 - Each pack can get an opening video (`PackVideoBox`). A sponsor pack is filmed as it opens (**Open on camera**).
-- A mystery pack holds one or two items (`Balance.mysteryPackItems`). The Anything Box is a box, so it can hold more.
+- Most mystery packs hold one item. About one in three holds two or three cards or packs (`Balance.mysteryMultiChance`). Each pool has its own cap.
+- **Pack Roulette One Shot** ($20): one random booster pack in a mystery bag. Common 69%, Rare 25%, Epic 5%, Legendary 1% (`Balance.oneShotLadder`). The EV is 0.90 of the price.
+- A sealed pull can open on the rip screen at once (**Open it now**).
 - `Rip/MysteryOpening.swift` is the opening of every mystery pack.

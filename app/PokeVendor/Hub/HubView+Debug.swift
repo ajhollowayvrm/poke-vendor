@@ -244,10 +244,15 @@ extension HubView {
             case "heldpacks":
                 store.addTestCash(2_000)
                 if !store.hasAccount { store.createAccount("ajrips") }
-                for id in ["any-medium", "vault-silver"] {
+                for id in ["any-medium", "vault-silver", "one-shot"] {
                     if let line = MysteryLine.catalog.first(where: { $0.id == id }) { store.buyMystery(line) }
                 }
                 store.buyMysteryAtShow(MysteryPack(tier: .vintage, price: 35), price: 35, vendor: "Test dealer")
+                // `-arrived`: a One Shot that is here, and first in the list.
+                if args.contains("-arrived"), let line = MysteryLine.line("one-shot") {
+                    store.buyMystery(line)
+                    store.data.day += 3
+                }
                 nav.path = [.inventory(.sealed)]
             // A raw card's detail, with a social account, so the Flex post and Sale post tiles show.
             case "cardtiles":

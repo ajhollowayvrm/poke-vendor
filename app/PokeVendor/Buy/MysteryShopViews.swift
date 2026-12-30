@@ -23,6 +23,7 @@ struct MysteryShopView: View {
                         ForEach(store.mysteryOrders.reversed()) { order in orderRow(order) }
                     }
                 }
+                seller(.oneShot)
                 seller(.vault)
                 seller(.crate)
                 seller(.anything)
@@ -131,6 +132,7 @@ struct MysteryOpenView: View {
     private var colors: [Color] {
         switch order.sellerName {
         case MysteryLine.Kind.vault.seller: [.purple, .blue]
+        case MysteryLine.Kind.oneShot.seller: [.pink, .orange]
         case MysteryLine.Kind.crate.seller: [Color(red: 0.75, green: 0.45, blue: 0.15), Color(red: 0.4, green: 0.2, blue: 0.08)]
         default: [.teal, .indigo]
         }
@@ -143,9 +145,11 @@ struct MysteryOpenView: View {
 
     var body: some View {
         MysteryOpening(title: order.title, seller: order.sellerName, paid: "You paid \(money(order.price))", cost: order.price,
-                       colors: colors, items: MysteryItem.unit(order.contents, store: store), extras: extras, tier: order.tierName) {
+                       colors: colors, items: MysteryItem.unit(order.contents, store: store), extras: extras, tier: order.tierName, keep: { store.keepMystery(order.id) }) {
             PackVideoBox(order: order)
-            Button { store.keepMystery(order.id); dismiss() } label: { Text("Add to Inventory").frame(maxWidth: .infinity) }
+            Button { store.keepMystery(order.id); dismiss() } label: {
+                Text(store.packOrders.contains { $0.id == order.id } ? "Add to Inventory" : "Done").frame(maxWidth: .infinity)
+            }
                 .primaryButton()
                 .controlSize(.large)
         }

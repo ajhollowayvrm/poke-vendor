@@ -12,9 +12,11 @@ struct PackOpenView: View {
         MysteryOpening(title: order.title, seller: order.sellerName, paid: "You paid \(money(order.price))", cost: order.price,
                        colors: store.dropSeller(order.seller).map { ThemeArt.colors($0.id) } ?? [Theme.cyan, Theme.green],
                        items: MysteryItem.unit(order.contents, store: store),
-                       tier: order.tierName ?? "Unit \(order.unit + 1)", tierFirst: true) {
+                       tier: order.tierName ?? "Unit \(order.unit + 1)", tierFirst: true, keep: { store.keepMystery(order.id) }) {
             PackVideoBox(order: order)
-            Button { store.keepMystery(order.id); dismiss() } label: { Text("Keep").frame(maxWidth: .infinity) }
+            Button { store.keepMystery(order.id); dismiss() } label: {
+                Text(store.packOrders.contains { $0.id == order.id } ? "Keep" : "Done").frame(maxWidth: .infinity)
+            }
                 .primaryButton()
                 .controlSize(.large)
         }

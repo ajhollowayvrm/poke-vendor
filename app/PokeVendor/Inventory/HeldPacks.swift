@@ -63,16 +63,17 @@ struct HeldPackRows: View {
                 TitledGroup(title: "Mystery packs", count: packs.reduce(0) { $0 + $1.count }, list: "inventory.packs") {
                     ForEach(packs) { row($0) }
                 }
+                .background(Theme.surface)
+                .framed()
             }
         }
-        .background(Theme.surface)
-        .framed()
+        // The sheets stay on this view when the last pack leaves the list, so the view is always in Inventory.
         .sheet(item: $box) { MysteryOpenView(order: $0) }
         .sheet(item: $drop) { PackOpenView(order: $0) }
         .sheet(item: $reveal) { MysteryRevealView(reveal: $0) }
         #if DEBUG
         // Screenshot aid: `-packopen` opens the first pack.
-        .task { if ProcessInfo.processInfo.arguments.contains("-packopen"), let first = packs.first { open(first) } }
+        .task(id: packs.isEmpty) { if ProcessInfo.processInfo.arguments.contains("-packopen"), let first = packs.first { open(first) } }
         #endif
     }
 

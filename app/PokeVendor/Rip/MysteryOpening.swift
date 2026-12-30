@@ -19,6 +19,8 @@ struct MysteryItem: Identifiable {
     let value: Double
     /// The quote spread of the value. A wide quote shows "~".
     var spread = 0.0
+    /// The sealed item in Inventory, for "Rip now".
+    var sealedID: UUID?
 
     var card: RipCard? {
         switch kind {
@@ -43,6 +45,7 @@ struct MysteryItem: Identifiable {
         name = item.name
         detail = "Sealed"
         value = store.seenPrice(of: item)
+        sealedID = item.id
     }
 
     /// The cards and the sealed items of a unit, the best one last.
@@ -69,11 +72,17 @@ struct MysteryOpening<Footer: View>: View {
     var tier: String?
     /// The influencer packs show the tier before the items.
     var tierFirst = false
+    /// Puts the items in Inventory, before a rip of one of them. A unit that is there already needs nothing.
+    var keep: () -> Void = {}
     /// The buttons and the video box under the list. They show when every item is out.
     @ViewBuilder let footer: () -> Footer
 
     private enum Phase { case sealed, out, list }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(GameStore.self) private var store
+    @State private var rip: RipSession?
+    /// The sealed items that went to the rip screen.
+    @State private var opened: Set<UUID> = []
     @State private var phase = Phase.sealed
     @State private var tear = 0.0
     @State private var torn = false
@@ -113,6 +122,9 @@ struct MysteryOpening<Footer: View>: View {
         }
         .background(Theme.background.ignoresSafeArea())
         .interactiveDismissDisabled(phase != .list)
+        .fullScreenCover(item: $rip) { session in
+            RipView(session: session, store: store) { rip = nil }
+        }
         #if DEBUG
         // Screenshot aid: `-packauto` tears the pack and turns each item.
         .task {
@@ -123,6 +135,10 @@ struct MysteryOpening<Footer: View>: View {
                 try? await Task.sleep(for: .seconds(1.5))
                 advance()
             }
+            // `-packrip` also taps "Open it now".
+            guard ProcessInfo.processInfo.arguments.contains("-packrip") else { return }
+            try? await Task.sleep(for: .seconds(1))
+            open(sealed: sealed)
         }
         #endif
     }
@@ -355,6 +371,18 @@ struct MysteryOpening<Footer: View>: View {
         withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { phase = .list }
     }
 
+    private var sealed: [UUID] { items.compactMap(\.sealedID) }
+
+    /// The rip screen, on top of this one.
+    private func open(sealed ids: [UUID]) {
+        keep()
+        let set = Set(ids)
+        let found = store.data.sealed.filter { set.contains($0.id) && !$0.isCase }
+        guard !found.isEmpty else { return }
+        opened.formUnion(set)
+        rip = RipSession(items: found, hitsOnly: false, recording: [], challengeID: nil, ripID: UUID())
+    }
+
     private var list: some View {
         ScrollView {
             VStack(spacing: 14) {
@@ -369,6 +397,9 @@ struct MysteryOpening<Footer: View>: View {
                                 .frame(maxWidth: items.count == 1 ? 180 : 110)
                             Text(item.name).font(.caption).lineLimit(1)
                             Text(quoteText(item.value, spread: item.spread)).font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                            if let id = item.sealedID, sealed.count > 1, !opened.contains(id) {
+                                Button("Open") { open(sealed: [id]) }.buttonStyle(PillStyle())
+                            }
                         }
                     }
                 }
@@ -377,6 +408,14 @@ struct MysteryOpening<Footer: View>: View {
                     Text("Total about \(money(total))").font(.title3.monospacedDigit().weight(.semibold))
                         .foregroundStyle(total >= cost ? Theme.green : Theme.orange)
                     Text(total >= cost ? "A win." : "Most mystery packs lose money.").font(.caption).foregroundStyle(Theme.muted)
+                }
+                let left = sealed.filter { !opened.contains($0) }
+                if !left.isEmpty {
+                    Button { open(sealed: left) } label: {
+                        Text(left.count == 1 ? "Open it now" : "Open all \(left.count) now").frame(maxWidth: .infinity)
+                    }
+                    .primaryButton()
+                    .controlSize(.large)
                 }
                 footer()
             }

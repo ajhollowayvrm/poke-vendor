@@ -279,7 +279,7 @@ struct InventoryView: View {
                     // Unopened mystery packs are at home (Inventory/HeldPacks.swift).
                     let packs = here == .home && area == nil ? shownPacks : []
                     let list = groups(scan, place: here)
-                    if !packs.isEmpty { HeldPackRows(packs: packs) }
+                    if here == .home && area == nil { HeldPackRows(packs: packs) }
                     // No empty text under the packs when they are all that is at home.
                     if packs.isEmpty || !list.allSatisfy(\.isEmpty) { rows(list, place: here) }
                     if area == nil {
@@ -706,7 +706,7 @@ struct InventoryView: View {
         return VStack(spacing: 0) {
             let packs = store.heldPacks.filter { hit("\($0.name) \($0.seller) mystery pack") }
             if sealed.isEmpty && cards.isEmpty && packs.isEmpty { EmptyTab(text: "No item matches “\(search)”.") }
-            if !packs.isEmpty { HeldPackRows(packs: packs) }
+            HeldPackRows(packs: packs)
             // The results show by set too, newest set first, the most valuable first inside each set.
             let found: [FoundRow] = sealed.map { .sealed($0) } + cards.map { .card($0) }
             SetSections(items: found, list: "inventory.search", slug: \.setSlug) { row in

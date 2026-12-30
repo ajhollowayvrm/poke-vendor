@@ -62,13 +62,10 @@ struct PoolFilter: Codable, Hashable, Sendable {
     var minWear: Wear?
     /// The fill tries to give a unit this many items first. Then it tries any number. Nil: 1.
     var preferItems: Int?
-    /// The most items in one unit. Nil: 2.
+    /// The most items in one unit. Nil: 4.
     var maxItems: Int?
-    /// A box that can hold anything (the Anything Box). Optional, so a saved run still loads.
-    var mixed: Bool?
 
-    /// A mystery pack holds one or two items: cards, a booster pack, or sealed product. A mixed box can hold more.
-    var itemCap: Int { mixed == true ? max(1, maxItems ?? 6) : min(Balance.mysteryPackItems, max(1, maxItems ?? Balance.mysteryPackItems)) }
+    var itemCap: Int { max(1, maxItems ?? 4) }
 }
 
 /// A unit of the top tier that sold. The Odds sheet and the chase board read these.
@@ -412,7 +409,9 @@ extension GameStore {
                               source: String, retired: Set<String>) -> (contents: MysteryContents, value: Double)? {
         guard !pool.entries.isEmpty else { return nil }
         let cap = filter.itemCap
-        let prefer = min(cap, max(1, filter.preferItems ?? 1))
+        // Most units hold one item. Some hold two or three cards or packs.
+        var prefer = min(cap, max(1, filter.preferItems ?? 1))
+        if filter.preferItems == nil, cap > 1, rng.chance(Balance.mysteryMultiChance) { prefer = 2 + rng.below(min(cap, 3) - 1) }
 
         func build(_ picks: [Int]) -> (MysteryContents, Double)? {
             var box = MysteryContents()

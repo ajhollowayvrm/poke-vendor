@@ -9,6 +9,8 @@ struct MysteryLine: Identifiable, Hashable {
     enum Kind: String, Codable, Hashable, CaseIterable {
         /// A mystery pack with published odds. It ships sealed.
         case vault
+        /// One random booster pack in a mystery bag, with published odds.
+        case oneShot
         /// Sealed product and loose packs with published odds. It ships.
         case crate
         /// It can hold anything. No odds. It ships.
@@ -17,6 +19,7 @@ struct MysteryLine: Identifiable, Hashable {
         var seller: String {
             switch self {
             case .vault: "Rip Vault"
+            case .oneShot: "Pack Roulette"
             case .crate: "Sealed Crate"
             case .anything: "The Anything Box"
             }
@@ -24,20 +27,28 @@ struct MysteryLine: Identifiable, Hashable {
 
         var blurb: String {
             switch self {
-            case .vault: "One or two items: cards, a slab, a booster pack, or sealed product. It ships sealed. No returns."
+            case .vault: "Cards, slabs, booster packs, or sealed product. It ships sealed. No returns."
+            case .oneShot: "One random booster pack in a mystery bag. It can be from any era."
             case .crate: "Sealed product and packs only. The odds are on the label."
             case .anything: "Bulk, slabs, sealed boxes, supplies, junk. It can hold anything. No odds."
             }
         }
 
         /// The ladder of each run of this seller.
-        var ladder: PackLadder { self == .anything ? Balance.anythingLadder : Balance.mysteryLadder }
+        var ladder: PackLadder {
+            switch self {
+            case .anything: Balance.anythingLadder
+            case .oneShot: Balance.oneShotLadder
+            case .vault, .crate: Balance.mysteryLadder
+            }
+        }
         /// The units of one run.
         var runSize: Int { self == .anything ? 1000 : 100 }
         /// The share of a run that other buyers take each day.
         var sellRate: Double {
             switch self {
             case .vault: 0.06
+            case .oneShot: 0.05
             case .crate: 0.04
             case .anything: 0.03
             }
@@ -56,15 +67,17 @@ struct MysteryLine: Identifiable, Hashable {
     /// The items that fill a unit of this line.
     var pool: PoolFilter {
         switch id {
-        case _ where kind == .vault: PoolFilter(kinds: [.raw, .slab, .packs, .sealed])
-        case "crate-stack": PoolFilter(kinds: [.packs], preferItems: 2)
+        case _ where kind == .vault: PoolFilter(kinds: [.raw, .slab, .packs, .sealed], maxItems: 5)
+        case _ where kind == .oneShot: PoolFilter(kinds: [.packs], maxItems: 1)
+        case "crate-stack": PoolFilter(kinds: [.packs], preferItems: 3, maxItems: 8)
         case "crate-box": PoolFilter(kinds: [.sealed])
-        case "crate-vintage": PoolFilter(sets: Balance.vintageSets + Balance.olderSets, kinds: [.sealed, .packs])
-        default: PoolFilter(kinds: [.raw, .slab, .sealed, .packs], maxItems: 5, mixed: true)
+        case "crate-vintage": PoolFilter(sets: Balance.vintageSets + Balance.olderSets, kinds: [.sealed, .packs], maxItems: 6)
+        default: PoolFilter(kinds: [.raw, .slab, .sealed, .packs], maxItems: 5)
         }
     }
 
     static let catalog: [MysteryLine] = [
+        MysteryLine(id: "one-shot", kind: .oneShot, name: "One Shot", price: 20),
         MysteryLine(id: "vault-bronze", kind: .vault, name: "Bronze pack", price: 15),
         MysteryLine(id: "vault-silver", kind: .vault, name: "Silver pack", price: 40),
         MysteryLine(id: "vault-gold", kind: .vault, name: "Gold pack", price: 100),
@@ -82,8 +95,15 @@ struct MysteryLine: Identifiable, Hashable {
 }
 
 extension Balance {
-    /// The most items in one mystery pack.
-    static let mysteryPackItems = 2
+    /// The share of units that the fill tries to make with 2 or 3 items.
+    static let mysteryMultiChance = 0.35
+    /// One booster pack in a mystery bag. 69%, 25%, 5%, and 1% of each run.
+    static let oneShotLadder = PackLadder(id: "oneshot", name: "One Shot", multiple: 100, rows: [
+        .init(id: "common", name: "Common", per: 69, low: 0.2, high: 0.6),
+        .init(id: "rare", name: "Rare", per: 25, low: 0.6, high: 1.5),
+        .init(id: "epic", name: "Epic", per: 5, low: 1.5, high: 5),
+        .init(id: "legendary", name: "Legendary", per: 1, low: 6, high: 34),
+    ])
     /// Rip Vault and Sealed Crate: 60%, 28%, 10%, and 2% of each run. The EV is 0.90 of the price.
     static let mysteryLadder = PackLadder(id: "shop", name: "Shop", multiple: 50, rows: [
         .init(id: "floor", name: "Floor", per: 30, low: 0.25, high: 0.7),

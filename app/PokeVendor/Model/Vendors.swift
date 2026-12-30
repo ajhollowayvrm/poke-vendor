@@ -136,7 +136,7 @@ enum VendorKind: CaseIterable, Hashable, Codable {
         case .modernDealer: "New singles and sealed at about market."
         case .gameShop: "A local shop's booth. Mostly sealed."
         case .collector: "Selling off a collection. Cheap, mixed, and often worn. Likes to deal."
-        case .mysteryPacks: "Repacks: one or two items in each pack."
+        case .mysteryPacks: "Repacks: cards, packs, or sealed in each one."
         case .sealedDealer: "Sealed only: boxes, blisters, tins, and old packs, from new sets back to vintage."
         case .garageSale: "A box of old cards on a folding table. The seller does not know card values."
         case .estateSale: "A collection priced by the estate company. Fair to the market, and lower each day."
@@ -209,8 +209,8 @@ struct MysteryPack: Codable, Hashable {
 
     var detail: String {
         switch tier {
-        case .modern: "1 or 2 items from new sets: cards, a pack, or sealed"
-        case .vintage: "1 or 2 vintage items: cards, a pack, or sealed"
+        case .modern: "Cards, packs, or sealed from new sets"
+        case .vintage: "Vintage cards, packs, or sealed"
         case .slab: "1 graded card, PSA or CGC"
         }
     }
@@ -640,7 +640,7 @@ extension MysteryPack {
         switch tier {
         case .modern: PoolFilter(sets: Balance.modernSets, kinds: [.raw, .packs, .sealed])
         case .vintage: PoolFilter(sets: Balance.vintageSets, kinds: [.raw, .packs, .sealed])
-        case .slab: PoolFilter(sets: Balance.modernSets + Balance.vintageSets, kinds: [.slab], preferItems: 1, maxItems: 1)
+        case .slab: PoolFilter(sets: Balance.modernSets + Balance.vintageSets, kinds: [.slab], maxItems: 2)
         }
     }
 }

@@ -15,7 +15,7 @@ extension VerifyCheck {
 
     /// The design targets of the expected value of each ladder (plan section 3, and the shop ladders of docs/81).
     /// A new ladder needs one line here: a ladder with no target is a failure.
-    @MainActor private static let ladderTargets: [String: Double] = ["standard": 0.82, "steady": 0.88, "jackpot": 0.71, "shop": 0.90, "anything": 0.91]
+    @MainActor private static let ladderTargets: [String: Double] = ["standard": 0.82, "steady": 0.88, "jackpot": 0.71, "shop": 0.90, "anything": 0.91, "oneshot": 0.90]
     private static let targetSlack = 0.005
 
     @MainActor private static var ladders: [PackLadder] {
