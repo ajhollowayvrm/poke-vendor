@@ -349,7 +349,9 @@ struct FavorLedgerView: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(card.grade == nil ? card.print.name : "\(card.print.name) · slab").font(.caption).foregroundStyle(Theme.text)
                             if kind == .findCard { CostLine(card.id, offer: ShowSession.round(card.market)) }
-                            if let note = card.status.listedNote {
+                            if let note = GameStore.isInStore(card.status)
+                                ? (store.storeHolds.contains { $0.itemID == card.id } ? "In your store, on hold. The deposit goes back." : "In your store. The business account gets the money.")
+                                : card.status.listedNote {
                                 Text(note).font(.caption2).foregroundStyle(Theme.orange)
                             }
                         }

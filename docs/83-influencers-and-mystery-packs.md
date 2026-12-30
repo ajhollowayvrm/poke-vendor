@@ -158,8 +158,10 @@ influencer is 40 or more, or for 14 days after a collab with that influencer. Th
   has a value of 1 to 3 and expires after 90 days. A favor also gives a part of its value with the circle of the
   influencer, and it costs relationship with each rival.
 - **Find a card** (AJ, 2026-12-29). The card can be on a listing that can
-  come down. The hand over ends the listing and its open offers. A running
-  eBay auction, the storage unit, and store stock stay out.
+  come down. The hand over ends the listing and its open offers. The card
+  can also be store stock: the business account takes the money and the
+  sales tax, and a customer hold on the card ends with a refund. A running
+  eBay auction and the storage unit stay out.
 
 ## The reputation aura
 
