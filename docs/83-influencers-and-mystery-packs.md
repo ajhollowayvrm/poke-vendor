@@ -157,15 +157,15 @@ influencer is 40 or more, or for 14 days after a collab with that influencer. Th
 - **Favors.** The five kinds are: lend a card, find a card, appear at an event, defend, and sell their pack. A favor
   has a value of 1 to 3 and expires after 90 days. A favor also gives a part of its value with the circle of the
   influencer, and it costs relationship with each rival.
+- **Find a card** (AJ, 2026-12-29). The card can be on a listing that can
+  come down. The hand over ends the listing and its open offers. A running
+  eBay auction, the storage unit, and store stock stay out.
 
 ## The reputation aura
 
 A collab or a pack promotion starts an aura. An aura lasts 14 days, or 30 days with exclusivity. It changes game
 rules on the axes of the catalog entry (for example sales hype, family traffic, or drama risk).
 
-- **Find a card** (AJ, 2026-12-29). The card can be on a listing that can
-  come down. The hand over ends the listing and its open offers. A running
-  eBay auction, the storage unit, and store stock stay out.
 - The strength uses the tier and the relationship of today, and it falls with time.
 - More than one source on one axis stacks at 100%, 50%, and 25%.
 - A scandal flips an aura: each good effect becomes a bad effect at half its size.
