@@ -35,6 +35,7 @@ struct UpgradesView: View {
                     upgradeRow(.salesAnalytics)
                     upgradeRow(.cardReader)
                     upgradeRow(.authTool)
+                    upgradeRow(.fakeFilter)
                     upgradeRow(.uvLight)
                     upgradeRow(.vendorBinder)
                     upgradeRow(.slabCase)

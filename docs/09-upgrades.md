@@ -44,6 +44,7 @@ as words, for example "Off center". See
 | Upgrade | Cost | What it does |
 | --- | --- | --- |
 | Authentication tool | $350 | Reads Real or Fake on every card the player owns. A professional counterfeit slips past it 1 time in 10. |
+| Fake filter | $1,500 | Removes every fake from the inventory by itself. It needs the authentication tool. No money back. |
 | UV light | $75 | The player's eye catches a fake 30% more often when they look at something to buy: at a table, on the floor, in a stash, in a collection, or in an eBay box. |
 
 See [14-counterfeit-risk.md](14-counterfeit-risk.md).

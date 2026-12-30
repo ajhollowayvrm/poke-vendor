@@ -122,6 +122,18 @@ already read as fake never sells by accident.
 - **A sale on purpose.** The player can still sell a known fake on
   purpose. The sell sheet warns first, as before.
 
+## The fake filter
+
+**Status: built** (AJ, 2026-12-29). An upgrade ($1,500, after the
+authentication tool) that removes fakes by itself.
+
+- **What it removes.** Every fake and every resealed product, also one
+  that no check can read. A real item is never removed.
+- **When it runs.** On every save, in place of the fake guard. An item
+  that is away is removed when it comes back. During a show or a
+  stream, the guard marks as usual, and the filter runs after it.
+- **Cost.** The player gets no money back. The log names the items.
+
 ## Fake quality tiers
 
 Not one fake fidelity level — mirrors the grader-variance design in

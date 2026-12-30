@@ -15,6 +15,8 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
     case checkoutBot
     /// Checks every card for a fake, for free (docs/14).
     case authTool
+    /// Throws every fake in the inventory away by itself (docs/14-counterfeit-risk.md, The fake filter).
+    case fakeFilter
     /// Reveal tools for the corners, the edges, and the surface (docs/10).
     case cornerLoupe, edgeLight, surfaceLamp
     /// Production value for streams and posts (docs/06).
@@ -77,6 +79,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .restockBot: "Restock alert bot"
         case .checkoutBot: "Checkout bot"
         case .authTool: "Authentication tool"
+        case .fakeFilter: "Fake filter"
         case .cornerLoupe: "Corner loupe"
         case .edgeLight: "Edge light"
         case .surfaceLamp: "Raking lamp"
@@ -139,6 +142,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .restockBot: "Adds 25% to your chance of getting product when you camp a restock."
         case .checkoutBot: "Raises your Pokémon Center odds 2.5 times, up to 60%, and gives two Target.com attempts. Stores cancel 35% of bot orders, and each use leaves a trace."
         case .authTool: "Reads Real or Fake on every card you own, for free. A professional counterfeit still slips past it 1 time in 10."
+        case .fakeFilter: "Removes every fake from your inventory by itself, professional counterfeits and resealed product too. You get no money back. An item that is away is removed when it comes back."
         case .cornerLoupe: "Shows the corner subgrade on every raw card."
         case .edgeLight: "Shows the edge subgrade on every raw card."
         case .surfaceLamp: "Shows the surface subgrade on every raw card."
@@ -203,6 +207,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
         case .restockBot: "antenna.radiowaves.left.and.right"
         case .checkoutBot: "cpu"
         case .authTool: "checkmark.shield"
+        case .fakeFilter: "trash.square"
         case .cornerLoupe: "magnifyingglass"
         case .edgeLight: "light.max"
         case .surfaceLamp: "lamp.desk"
@@ -260,6 +265,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
     /// An upgrade that must come first.
     var requires: Upgrade? {
         switch self {
+        case .fakeFilter: .authTool
         case .cameraKit: .studioLights
         case .bigContactBook: .contactBook
         case .handTruck: .foldingCart
@@ -273,6 +279,7 @@ enum Upgrade: String, Codable, CaseIterable, Hashable {
 extension Balance {
     static let upgradeCosts: [Upgrade: Double] = [
         .evReadout: 120, .betterCar: 900, .dropDiscord: 60, .restockBot: 150, .checkoutBot: 400, .authTool: 350,
+        .fakeFilter: 1_500,
         .cornerLoupe: 60, .edgeLight: 90, .surfaceLamp: 140, .studioLights: 250, .cameraKit: 600,
         .salesAnalytics: 150, .contactBook: 200, .bigContactBook: 600, .cardReader: Balance.cardReaderCost,
         .lockedCase: 220, .showcaseCase: Balance.showcaseCost, .vendorBinder: 40, .slabCase: 90, .foldingCart: 120, .dehumidifier: 120, .fireSafe: 400,

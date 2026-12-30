@@ -283,6 +283,11 @@ extension GameStore {
             default: false
             }
         }
+        // A show or a stream holds its own list of the items, so the filter waits until it ends. The guard still marks.
+        if hasUpgrade(.fakeFilter), activeEvent == nil, activeStream == nil {
+            removeFakes(free)
+            return
+        }
         var names: [String] = []
         var caught = Set<UUID>()
         var pulled = 0
@@ -316,6 +321,23 @@ extension GameStore {
         log("Fake guard: your checks caught \(names.count == 1 ? "a fake" : "\(names.count) fakes"): \(list). "
             + "\(names.count == 1 ? "It is" : "They are") marked FAKE and will not sell by accident."
             + (pulled > 0 ? " The listing\(pulled == 1 ? "" : "s") came down." : ""))
+    }
+
+    /// The fake filter upgrade: every fake that is not away leaves the inventory, detected or not. The cost counts as
+    /// opened money, the same as `discardFake`.
+    private func removeFakes(_ free: (ItemStatus?) -> Bool) {
+        let cards = (data.raw + data.slabs).filter { $0.fake != nil && free($0.status) }
+        let items = data.sealed.filter { $0.fake != nil && free($0.status) }
+        let names = cards.map(\.print.name) + items.map(\.name)
+        guard !names.isEmpty else { return }
+        let ids = Set(cards.map(\.id) + items.map(\.id))
+        data.openedPaid += cards.reduce(0) { $0 + ($1.paid ?? 0) } + items.reduce(0) { $0 + $1.paid }
+        data.raw.removeAll { ids.contains($0.id) }
+        data.slabs.removeAll { ids.contains($0.id) }
+        data.sealed.removeAll { ids.contains($0.id) }
+        data.fbOffers.removeAll { ids.contains($0.itemID) }
+        let list = names.count <= 3 ? names.joined(separator: ", ") : "\(names.prefix(3).joined(separator: ", ")) and \(names.count - 3) more"
+        log("Fake filter: removed \(names.count == 1 ? "a fake" : "\(names.count) fakes"): \(list).")
     }
 
     // MARK: - Authentication
