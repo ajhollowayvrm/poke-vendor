@@ -438,12 +438,13 @@ A set can have rare special packs that replace the slot map
 
 ### Condition on the reveal
 
-The condition of the card in hand shows in the card panel under the
-stack, as the condition grade and the wear in words, for example
+The condition of the card in hand shows in the card sheet (AJ,
+2026-12-31): a tap on the price bar under the stack opens it. The wear
+shows as the condition grade and the wear in words, for example
 "NM · Looks clean". The value of a pulled card uses its condition
-price (see [10-grading.md](10-grading.md#condition-grades)). Its
-cut shows on the next line of the panel: the front, then the back. The cut
-is as sharp as the player's centering tool can read it (see
+price (see [10-grading.md](10-grading.md#condition-grades)). The sheet
+also shows the front cut and the back cut, as sharp as the player's
+centering tool can read them (see
 [10-grading.md](10-grading.md#cut-and-wear)). The summary also shows
 the condition and the front cut next to each hit.
 
@@ -547,11 +548,10 @@ The cards that the player already saw go to a **pile**.
     product, and the pack value, cost, and net. Skip and Done are icon
     buttons. A recorded rip shows "REC" here.
   - The stack uses the full width of the screen.
-  - The card panel shows the name, the raw price, the rarity and the
-    condition, the cut, and one row of the PSA 10, CGC 10, and BGS 10
-    prices. A tap on that row opens the full graded grid. The grid
-    stays open or closed between rips. With no card face up, the panel
-    keeps its height and shows a hint.
+  - The price bar shows only the name, a HIT mark, and the raw price.
+    A tap opens the card sheet: the condition, the subgrades, the graded
+    prices, and the grading button. Fast and Sift pause when it opens.
+    With no card face up, the bar shows a hint.
   - The controls are one row: the mode menu, Flip, the pack trick, and
     the stop rule. In Fast and Sift, Pause takes the place of the pack
     trick.

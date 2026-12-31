@@ -59,8 +59,10 @@ struct RipView: View {
     @State private var tableSize: CGSize = .zero
     @State private var topBarHeight: CGFloat = 104
     @State private var panelHeight: CGFloat = 236
-    /// The full grid of graded prices in the card panel. It stays open or closed between rips.
-    @AppStorage("rip.gradesOpen") private var gradesOpen = false
+    /// The card whose sheet is open.
+    @State var sheetCard: RipCard?
+    /// The player tapped Palm it in the sheet. The dialog asks when the sheet has closed.
+    @State private var palmNext: RipCard?
     /// The layout of the last frame, for the tear flecks.
     var lastLayout: TableLayout? {
         tableSize == .zero ? nil : TableLayout(size: tableSize, top: topBarHeight, bottom: panelHeight)
@@ -436,6 +438,21 @@ struct RipView: View {
         } message: { _ in
             Text("This is a scam. The card stays with you, and \(model.shipBuyer ?? "the buyer") gets a bulk card in its place. The camera catches \(model.store?.hasUpgrade(.overheadCamera) == true ? "about 3 in 4" : "about half of all") palms. If it does, Whatnot bans you and the clip spreads.")
         }
+        .sheet(item: $sheetCard, onDismiss: {
+            palmAsk = palmNext
+            palmNext = nil
+        }) { card in
+            if let store = model.store {
+                CardSheet(card: card, ripID: model.ripID, tool: model.centeringTool, shipsTo: model.shipBuyer,
+                          canPalm: model.canPalm(card),
+                          onPalm: {
+                              palmNext = card
+                              sheetCard = nil
+                          },
+                          masterHit: model.masterHits[card.id])
+                    .environment(store)
+            }
+        }
         .sheet(isPresented: $stopRuleShown) {
             if let slug = model.currentPack.map({ SetLibrary.cardSlug($0.setSlug) }), let store = model.store {
                 StopRuleSheet(slug: slug).environment(store)
@@ -604,23 +621,12 @@ struct RipView: View {
         VStack(spacing: 10) {
             let sealed = model.phase == .sealed && model.mode == .normal
             let shown = sealed ? nil : infoCard.flatMap { card in model.allCards.contains { $0.id == card.id } ? card : nil }
-            let grading = model.shipOrderID == nil ? shown.flatMap { model.store?.ripGrading($0, ripID: model.ripID) } : nil
             CardInfo(card: shown,
-                     tool: model.centeringTool,
-                     shipsTo: model.shipBuyer,
-                     canPalm: shown.map { model.canPalm($0) } ?? false,
-                     onPalm: { palmAsk = shown },
-                     masterHit: shown.flatMap { model.masterHits[$0.id] },
-                     grading: grading,
-                     onGrade: {
-                         guard let shown, let grading else { return }
-                         model.store?.setRipGrading(shown, ripID: model.ripID, on: !grading)
-                         Haptics.tap()
-                     },
+                     marked: shown.flatMap { model.store?.ripGrading($0, ripID: model.ripID) } == true,
                      hint: !sealed ? "Tap the card to reveal it."
                          : model.willCombine && model.packsLeft > 1 ? "Hits only. One swipe opens all \(model.packsLeft) packs."
                          : "Tap or swipe across the top of the pack to open it.",
-                     gradesOpen: $gradesOpen)
+                     onOpen: { openSheet(shown) })
             // Hits only has no modes, no Flip, and no pack trick (docs/18, Hits only).
             if model.hitsOnly {
                 Color.clear.frame(height: 1).overlay(alignment: .top) { noteView.offset(y: 8) }
@@ -630,6 +636,17 @@ struct RipView: View {
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
+    }
+
+    /// Opens the card sheet. Fast and Sift pause, so the card stays on the table.
+    func openSheet(_ card: RipCard?) {
+        guard let card else { return }
+        if model.mode != .normal, !model.paused {
+            autoTask?.cancel()
+            model.paused = true
+        }
+        Haptics.tap()
+        sheetCard = card
     }
 
     /// One row: the mode, Flip, the pack trick (or Pause in Fast and Sift), and the stop rule.
@@ -881,6 +898,10 @@ struct RipView: View {
             if args.contains("inspect") {
                 try? await Task.sleep(for: .seconds(1.5))
                 if let card = glowCard ?? model.stack.first { withAnimation { inspecting = card } }
+            }
+            if args.contains("sheet") {
+                try? await Task.sleep(for: .seconds(1))
+                openSheet(model.focusCard)
             }
             if args.contains("close") {
                 try? await Task.sleep(for: .seconds(1))

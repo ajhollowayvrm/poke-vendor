@@ -456,8 +456,11 @@ it, so the box shows the progress toward 20:
   the box has the status "In your grading box". It stays home: no sell,
   list, shelf, show, or trade path offers it. **Leave box** takes it
   out.
-- **In the rip**, the card panel has a **Grade** button, which reads **Grading** when marked (AJ,
-  2026-12-29). It puts the card that shows in the box, and a second tap
+- **In the rip**, the bar under the table shows only the name and the raw
+  price (AJ, 2026-12-31). A tap opens a sheet with the wear, the cut, the
+  corners, the edges, the surface, and the graded prices. A subgrade shows
+  only with its reveal tool. The sheet has a **Keep it for grading**
+  button (AJ, 2026-12-29). It puts the card in the box, and a second tap
   takes it out. A common card comes out of the bulk as a raw card, and
   goes back when the player takes the mark off. A Rip & Ship rip and a
   giveaway card have no button.

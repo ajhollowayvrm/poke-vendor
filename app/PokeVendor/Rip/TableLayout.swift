@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Where things sit on the screen: the pile on top, and the stack under it. The card panel under the stack holds the
+/// Where things sit on the screen: the pile on top, and the stack under it. The price bar under the stack holds the
 /// condition and the cut. The top bar and the bottom panel are measured, so the stack always fits between them and
 /// nothing covers it. The spare height is shared evenly, so no gap opens under the stack.
 struct TableLayout {

@@ -107,11 +107,71 @@ struct TopBar: View {
     }
 }
 
-/// The card in hand: the name, the raw price, the condition, the cut, and the graded prices. One row shows the three
-/// grade-10 prices. A tap on it opens the full grid. With no card, the same rows stay in place under a hint, so the
-/// panel keeps its height and the card on the table does not move.
+/// The bar under the table: the name of the card that shows and its raw price. A tap opens `CardSheet`.
 struct CardInfo: View {
     let card: RipCard?
+    /// The card is in the grading box.
+    var marked = false
+    let hint: String
+    let onOpen: () -> Void
+
+    var body: some View {
+        Button(action: onOpen) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(card?.name ?? " ").font(.headline).lineLimit(1)
+                if card?.isHit == true { HitMark() }
+                if marked {
+                    Image(systemName: "checkmark.seal.fill").font(.caption).foregroundStyle(Theme.orange)
+                        .accessibilityLabel("In the grading box")
+                }
+                Spacer(minLength: 8)
+                Text(card?.seenText ?? " ")
+                    .font(.system(size: 20, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(card?.isHit == true ? Theme.green : Theme.text)
+                Image(systemName: "chevron.up").font(.caption.weight(.semibold)).foregroundStyle(Theme.cyan)
+            }
+            .opacity(card == nil ? 0 : 1)
+            .overlay {
+                if card == nil {
+                    Text(hint)
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.muted)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(Theme.surface)
+            .framed()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(card == nil)
+        .accessibilityHint(card == nil ? "" : "Shows the condition and the graded prices")
+    }
+}
+
+private struct HitMark: View {
+    var body: some View {
+        Text("HIT")
+            .font(.system(size: 10, weight: .bold))
+            .padding(.horizontal, 5)
+            .padding(.vertical, 2)
+            .background(Theme.green.opacity(0.2))
+            .foregroundStyle(Theme.green)
+    }
+}
+
+/// All that the player can know about a card of the rip: the condition, the cut, the subgrades that the tools read, and
+/// the graded prices. It has the Grade button.
+struct CardSheet: View {
+    @Environment(GameStore.self) private var store
+    let card: RipCard
+    let ripID: UUID
+    /// The centering tool level.
     let tool: Int
     /// A Rip & Ship rip: the buyer's name. Every card ships to the buyer.
     var shipsTo: String?
@@ -120,85 +180,75 @@ struct CardInfo: View {
     var onPalm: () -> Void = {}
     /// The binder that this card fills a slot of (RipModel.masterHits). Nil: not a master set hit.
     var masterHit: String?
-    /// The card is in the grading box. Nil: it cannot go in it, so the button does not show.
-    var grading: Bool?
-    var onGrade: () -> Void = {}
-    let hint: String
-    @Binding var gradesOpen: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(card?.name ?? " ").font(.headline).lineLimit(1)
-                if card?.isHit == true {
-                    Text("HIT")
-                        .font(.system(size: 10, weight: .bold))
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 2)
-                        .background(Theme.green.opacity(0.2))
-                        .foregroundStyle(Theme.green)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                header
+                if let masterHit { MasterHitBanner(binder: masterHit) }
+                if card.print != nil {
+                    conditionBox
+                    DetailBox(title: "Graded prices") { GradedPricesGrid(print: card.print) }
                 }
+                if let shipsTo, card.print != nil { shipRow(shipsTo) }
+            }
+            .padding(16)
+        }
+        .safeAreaInset(edge: .bottom) { gradeButton }
+        .background(Theme.background.ignoresSafeArea())
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(card.name).font(.title3.weight(.semibold))
+                if card.isHit { HitMark() }
                 Spacer(minLength: 8)
-                Text("RAW").font(.system(size: 10, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
-                Text(card.map { $0.seenText } ?? " ")
-                    .font(.system(size: 20, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(card?.isHit == true ? Theme.green : Theme.text)
+                Text(card.seenText)
+                    .font(.system(size: 22, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(card.isHit ? Theme.green : Theme.text)
             }
-            HStack(spacing: 8) {
-                Text(card?.subtitle ?? " ")
-                    .font(.caption.monospaced())
-                    .foregroundStyle(Theme.muted)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Spacer(minLength: 4)
-                if let card, card.print != nil { WearText(wear: card.condition.wear).lineLimit(1) }
-                gradeButton
-            }
-            if let masterHit { MasterHitBanner(binder: masterHit) }
-            cutLine
-            grades
-            if let shipsTo { shipRow(shipsTo) }
+            Text(card.subtitle).font(.caption.monospaced()).foregroundStyle(Theme.muted)
         }
-        .opacity(card == nil ? 0 : 1)
-        .overlay {
-            if card == nil {
-                Text(hint)
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.muted)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-        }
-        .padding(12)
-        .background(Theme.surface)
-        .framed()
     }
 
-    /// Marks the card for grading. It keeps its space when it does not show, so the panel does not move.
-    private var gradeButton: some View {
-        Button(action: onGrade) {
-            HStack(spacing: 3) {
-                Image(systemName: grading == true ? "checkmark.seal.fill" : "seal")
-                Text(grading == true ? "Grading" : "Grade")
-            }
-                .font(.caption.weight(.semibold))
-                .fixedSize()
-                .padding(.horizontal, 8)
-                .padding(.vertical, 5)
-                .foregroundStyle(grading == true ? Theme.orange : Theme.cyan)
-                .background(Capsule().strokeBorder(grading == true ? Theme.orange : Theme.cyan.opacity(0.6)))
-                .contentShape(Capsule())
+    private var conditionBox: some View {
+        DetailBox(title: "Condition") {
+            row("Wear") { WearText(wear: card.condition.wear) }
+            row("Front cut") { CutLine(reading: .front(card.condition.cut, tool: tool)) }
+            row("Back cut") { CutLine(reading: .back(card.condition.cut, tool: tool)) }
+            subgrade("Corners", card.condition.corners, .cornerLoupe)
+            subgrade("Edges", card.condition.edges, .edgeLight)
+            subgrade("Surface", card.condition.surface, .surfaceLamp)
+            if store.hasUpgrade(.gradeEstimate) { GradeForecastLines(condition: card.condition) }
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(grading == true ? "Marked for grading. Tap to take the mark off." : "Mark for grading")
-        .opacity(grading == nil ? 0 : 1)
-        .disabled(grading == nil)
     }
 
-    /// "Ships to" under the price of every card. A big hit also gets a small, muted palm option: never the main button.
+    private func row<V: View>(_ name: String, @ViewBuilder value: () -> V) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(name).font(.caption).foregroundStyle(Theme.muted)
+            Spacer(minLength: 8)
+            value()
+        }
+    }
+
+    /// The number that a reveal tool reads, or the tool that the player needs for it (docs/10-grading.md).
+    private func subgrade(_ name: String, _ value: Double, _ upgrade: Upgrade) -> some View {
+        row(name) {
+            if store.hasUpgrade(upgrade) {
+                Text(String(format: "%.1f", value)).font(.caption.monospacedDigit())
+            } else {
+                Text("Needs the \(upgrade.name.lowercased())").font(.caption).foregroundStyle(Theme.muted)
+            }
+        }
+    }
+
+    /// "Ships to" the buyer. A big hit also gets a small, muted palm option: never the main button.
     private func shipRow(_ buyer: String) -> some View {
         HStack {
-            Text(card?.print == nil ? " " : "Ships to \(buyer)").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
+            Text("Ships to \(buyer)").font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan)
             Spacer()
             if canPalm {
                 Button("Palm it", action: onPalm)
@@ -209,65 +259,23 @@ struct CardInfo: View {
         }
     }
 
-    /// The front and back cut on one line: words without a tool, or left to right and top to bottom with one.
-    private var cutLine: some View {
-        let cut = card?.condition.cut
-        let front = cut.map { CutReading.front($0, tool: tool) }
-        let back = cut.map { CutReading.back($0, tool: tool) }
-        return HStack(alignment: .firstTextBaseline, spacing: 6) {
-            label("CUT")
-            Text(front.map(Self.text) ?? " ")
-            label("BACK").padding(.leading, 6)
-            Text(back.map(Self.text) ?? " ")
-            Spacer(minLength: 0)
-        }
-        .font(.caption2.monospacedDigit())
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .opacity(card?.print == nil ? 0 : 1)
-    }
-
-    private static func text(_ r: CutReading) -> String {
-        r.words ?? "LR \(r.lr) TB \(r.tb)" + (r.spread > 0 ? " ±\(r.spread)" : "")
-    }
-
-    private var grades: some View {
-        let print = card?.print
-        return Button {
-            withAnimation(.easeInOut(duration: 0.25)) { gradesOpen.toggle() }
-        } label: {
-            HStack(alignment: gradesOpen ? .top : .center, spacing: 10) {
-                if gradesOpen {
-                    GradedPricesGrid(print: print)
-                } else {
-                    grade("PSA 10", print?.seenGradedText("psa10"))
-                    grade("CGC 10", print?.seenGradedText("cgc10"))
-                    grade("BGS 10", print?.seenGradedText("bgs10"))
-                    Spacer(minLength: 0)
-                }
-                Image(systemName: gradesOpen ? "chevron.up" : "chevron.down")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.cyan)
+    /// Puts the card in the grading box, or takes it out. A Rip & Ship card and a giveaway card have no button.
+    @ViewBuilder private var gradeButton: some View {
+        if shipsTo == nil, let marked = store.ripGrading(card, ripID: ripID) {
+            Button {
+                store.setRipGrading(card, ripID: ripID, on: !marked)
+                Haptics.tap()
+            } label: {
+                Label(marked ? "In the grading box · take it out" : "Keep it for grading",
+                      systemImage: marked ? "checkmark.seal.fill" : "seal")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 38)
             }
-            .contentShape(Rectangle())
+            .buttonStyle(.borderedProminent)
+            .tint(marked ? Theme.orange : Theme.cyan)
+            .foregroundStyle(.black)
+            .padding(16)
         }
-        .buttonStyle(.plain)
-        .disabled(card == nil)
-        .accessibilityLabel(gradesOpen ? "Hide the graded prices" : "Show all graded prices")
-    }
-
-    private func grade(_ label: String, _ price: String?) -> some View {
-        HStack(spacing: 4) {
-            Text(label).foregroundStyle(Theme.muted)
-            Text(price ?? "—").foregroundStyle(price == nil ? Theme.muted : Theme.text)
-        }
-        .font(.system(size: 12, design: .monospaced))
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-    }
-
-    private func label(_ text: String) -> some View {
-        Text(text).font(.system(size: 9, weight: .semibold)).kerning(0.8).foregroundStyle(Theme.muted)
     }
 }
 
