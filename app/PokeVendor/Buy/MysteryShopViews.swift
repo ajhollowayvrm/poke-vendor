@@ -23,6 +23,9 @@ struct MysteryShopView: View {
                         ForEach(store.mysteryOrders.reversed()) { order in orderRow(order) }
                     }
                 }
+                seller(.bonus)
+                seller(.bank)
+                seller(.bankReserve)
                 seller(.oneShot)
                 seller(.vault)
                 seller(.crate)
@@ -99,7 +102,7 @@ struct MysteryShopView: View {
                 HStack {
                     Text(tier.name)
                     Spacer()
-                    Text("\(tier.low.formatted())x to \(tier.high.formatted())x the price").foregroundStyle(Theme.muted)
+                    Text("\(tier.low.formatted(.number.precision(.fractionLength(0...2))))x to \(tier.high.formatted(.number.precision(.fractionLength(0...2))))x the price").foregroundStyle(Theme.muted)
                     Text("\(Int((OddsEngine.publishedOdds(tier, size: size) * 100).rounded()))%").frame(width: 38, alignment: .trailing)
                 }
                 .font(.caption.monospacedDigit())
@@ -133,6 +136,9 @@ struct MysteryOpenView: View {
         switch order.sellerName {
         case MysteryLine.Kind.vault.seller: [.purple, .blue]
         case MysteryLine.Kind.oneShot.seller: [.pink, .orange]
+        case MysteryLine.Kind.bank.seller: [Color(red: 0.85, green: 0.68, blue: 0.2), Color(red: 0.4, green: 0.3, blue: 0.05)]
+        case MysteryLine.Kind.bankReserve.seller: [Color(red: 0.15, green: 0.5, blue: 0.3), Color(red: 0.05, green: 0.2, blue: 0.12)]
+        case MysteryLine.Kind.bonus.seller: [.red, .purple]
         case MysteryLine.Kind.crate.seller: [Color(red: 0.75, green: 0.45, blue: 0.15), Color(red: 0.4, green: 0.2, blue: 0.08)]
         default: [.teal, .indigo]
         }

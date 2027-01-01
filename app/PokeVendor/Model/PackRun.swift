@@ -64,6 +64,8 @@ struct PoolFilter: Codable, Hashable, Sendable {
     var preferItems: Int?
     /// The most items in one unit. Nil: 4.
     var maxItems: Int?
+    /// The fewest items in one unit, for a unit that is a set of packs. Nil: 1.
+    var minItems: Int?
 
     var itemCap: Int { max(1, maxItems ?? 4) }
 }
@@ -326,6 +328,7 @@ extension GameStore {
         var key = filter
         key.preferItems = nil
         key.maxItems = nil
+        key.minItems = nil
         if let hit = packPoolCache[key] { return hit }
         var entries: [PackPool.Entry] = []
         let kinds = Set(filter.kinds)
@@ -409,6 +412,7 @@ extension GameStore {
                               source: String, retired: Set<String>) -> (contents: MysteryContents, value: Double)? {
         guard !pool.entries.isEmpty else { return nil }
         let cap = filter.itemCap
+        let floorCount = filter.minItems ?? 1
         // Most units hold one item. Some hold two or three cards or packs.
         var prefer = min(cap, max(1, filter.preferItems ?? 1))
         if filter.preferItems == nil, cap > 1, rng.chance(Balance.mysteryMultiChance) { prefer = 2 + rng.below(min(cap, 3) - 1) }
@@ -424,6 +428,15 @@ extension GameStore {
                 total += item.value
             }
             return total >= low && total <= high ? (box, total) : nil
+        }
+
+        // A unit with a fixed least count has only combinations.
+        if floorCount > 1 {
+            for _ in 0..<40 {
+                if let picks = OddsEngine.fill(low: low, high: high, values: pool.values, rng: &rng, minItems: floorCount, maxItems: cap, attempts: 16),
+                   let made = build(picks) { return made }
+            }
+            return nil
         }
 
         // 1. The preferred number of items, when the filter asks for more than one.
@@ -455,12 +468,36 @@ extension GameStore {
         return nil
     }
 
+    /// A Bonus Break unit: new packs, and one bonus pack from the eras of the tier. The draw picks a target in the band of
+    /// the tier, then the set of packs nearest to it. Cheap packs are the most common, so a plain draw would give a mean
+    /// far under the published one.
+    private func fillBonusUnit(low: Double, high: Double, tier: String, rng: inout SplitMix64,
+                               source: String) -> (contents: MysteryContents, value: Double)? {
+        guard let eras = Balance.bonusEras[tier] else { return nil }
+        let base = packPool(PoolFilter(eras: Balance.bonusBaseEras, kinds: [.packs])).entries
+        let bonus = packPool(PoolFilter(eras: eras, kinds: [.packs])).entries
+        guard !base.isEmpty, !bonus.isEmpty else { return nil }
+        let target = rng.double(in: low...high)
+        var best: (contents: MysteryContents, value: Double)?
+        for _ in 0..<200 {
+            var picks = (0..<Balance.bonusBasePacks).map { _ in base[rng.below(base.count)] }
+            picks.append(bonus[rng.below(bonus.count)])
+            let items = picks.compactMap { packItem($0, floor: nil, source: source) }
+            let total = items.reduce(0) { $0 + $1.value }
+            guard items.count == picks.count, total >= low, total <= high,
+                  abs(total - target) < abs((best?.value ?? .infinity) - target) else { continue }
+            best = (MysteryContents(sealed: items.compactMap(\.sealed)), total)
+        }
+        return best
+    }
+
     /// The first tier that the pool cannot fill at this price, or nil. This is the pool check of a run at creation.
     /// It uses the base prices of the pool, so it does not make items.
     func packPoolGap(tiers: [PackTier], price: Double, pool filter: PoolFilter) -> PackTier? {
         let values = packPool(filter).values
         return tiers.first { tier in
-            !OddsEngine.canFill(low: tier.low * price, high: tier.high * price, values: values, minItems: 1, maxItems: filter.itemCap)
+            !OddsEngine.canFill(low: tier.low * price, high: tier.high * price, values: values, minItems: filter.minItems ?? 1,
+                                maxItems: filter.itemCap)
         }
     }
 
@@ -609,6 +646,9 @@ extension GameStore {
         guard let pool = run.pool, draw.tierIndex < run.tiers.count else { return nil }
         let tier = run.tiers[draw.tierIndex]
         var rng = SplitMix64(seed: SplitMix64.mix(run.seed, UInt64(draw.index), 0xC0FFEE))
+        if case .shop(let id) = run.seller, MysteryLine.line(id)?.kind == .bonus {
+            return fillBonusUnit(low: tier.low * run.price, high: tier.high * run.price, tier: tier.id, rng: &rng, source: source)
+        }
         return fillPackUnit(low: tier.low * run.price, high: tier.high * run.price, pool: pool, rng: &rng, source: source,
                             roster: run.edition?.rosters?[tier.id], retired: run.edition == nil ? [] : Set(editionState(run.seller).retired))
     }

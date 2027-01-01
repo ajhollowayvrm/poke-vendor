@@ -358,6 +358,15 @@ extension GameStore {
     func ensureEditionItems(_ runID: UUID) {
         guard let run = packRun(runID), !run.closed, run.edition?.rosters == nil, let product = editionProduct(run.seller),
               let pool = run.pool else { return }
+        // A set of packs has no chase board: an empty list marks the edition as done.
+        if case .shop(let id) = run.seller, MysteryLine.line(id)?.kind.isPackSet == true {
+            guard let i = data.creator.runs.firstIndex(where: { $0.id == runID }) else { return }
+            var edition = run.edition ?? PackEdition(number: nextEditionNumber(run.seller))
+            edition.rosters = [:]
+            data.creator.runs[i].edition = edition
+            save()
+            return
+        }
         var state = editionState(run.seller)
         var edition = run.edition ?? PackEdition(number: nextEditionNumber(run.seller))
         var before: [String: [String]]?

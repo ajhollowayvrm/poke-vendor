@@ -11,6 +11,20 @@ The Odds Engine also runs the packs of influencers, the packs of the player, and
 | Rip Vault | $15, $40, $100, $300, $1,000 | One or two items: cards, slabs, a booster pack, or sealed | 3 days, or 5 days for the $1,000 pack |
 | Sealed Crate | $30, $150, $900 | Loose packs or one sealed product | 3 days, or 5 days for the $900 box |
 | The Anything Box | $20, $75, $300 | Raw cards, slabs, sealed product, packs, bulk, supplies | 3 days |
+| Loot Bank | $100 | 5 booster packs, XY to Mega Evolution | 3 days |
+| Loot Bank Reserve | $2,400 | 5 booster packs of any era | 5 days |
+| Bonus Break | $130 | 3 new booster packs and 1 bonus pack | 3 days |
+
+## Bank bags and Bonus Break
+
+AJ asked for these on 2026-12-31, from the products of two real sellers. The names are original.
+
+- **Bank bags.** Each bag holds 5 sealed booster packs. The $100 bag is worth $50 to $750. The $2,400 bag is worth
+  $1,400 to $6,000. A run has 100 bags, and the odds are published.
+- **Bonus Break.** 3 Scarlet & Violet or Mega Evolution packs, and 1 bonus pack. The color of the bonus pack is the
+  tier: Green 66% (Sword & Shield), Red 20% (XY or Sun & Moon), Silver 10% (Black & White), Gold 4% (WOTC, Diamond &
+  Pearl, Platinum, HeartGold & SoulSilver).
+- These editions have no chase board.
 
 ## Print runs
 
