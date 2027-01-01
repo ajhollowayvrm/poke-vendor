@@ -5,6 +5,8 @@ import Observation
 // docs/15-selling.md, Whatnot; docs/18-ripping.md, Ripping on a live stream).
 
 extension Balance {
+    /// The stream time of one mystery box.
+    static let streamBoxMinutes = 8.0
     static let whatnotFeeRate = 0.109
     static let whatnotFeeFlat = 0.30
     /// Follower tier 3: every listing sells this much faster (docs/04).
@@ -516,6 +518,35 @@ final class StreamSession {
             if let reaction = store.buyerReaction(order.id) { add(.chat, reaction) }
         }
         if isOver { end() }
+    }
+
+    // MARK: - Mystery boxes
+
+    /// The units that the player can open on this stream: they are here, and no video of them is up.
+    var openableBoxes: [PackOrder] {
+        store.data.creator.orders.filter { order in
+            if case .vendor = order.seller { return false }
+            return order.arrivalDay <= store.data.day && order.filmed != true
+        }
+    }
+
+    /// Opens a mystery box live. The clock moves, chat reacts to the value, and a sponsor box fills a paid post.
+    /// It runs before the opening screen, so the box counts as on camera when the player keeps the items.
+    func openBox(_ id: UUID) -> PackOrder? {
+        guard !ended, let i = store.data.creator.orders.firstIndex(where: { $0.id == id }) else { return nil }
+        store.data.creator.orders[i].filmed = true
+        let order = store.data.creator.orders[i]
+        minute = min(totalMinutes, minute + Balance.streamBoxMinutes)
+        let win = order.value >= order.price
+        interest = min(1, interest + (win ? Balance.ripHitInterest[HitTier.big.rawValue] : Balance.ripHitInterest[HitTier.small.rawValue]))
+        if win { rollTips(burst: Int.random(in: Balance.bigHitTips)) }
+        let gained = Int((viewers * (win ? Balance.ripShipClipFollowerShare : 0)).rounded())
+        store.data.social.followers += gained
+        followersGained += gained
+        system("Opening \(order.title) from \(order.sellerName) on stream.")
+        store.noteSponsorUnitFilmed(order, views: max(peakViewers, viewerCount))
+        store.save()
+        return order
     }
 
     // MARK: - Rip & Ship

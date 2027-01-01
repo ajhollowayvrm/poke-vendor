@@ -21,6 +21,8 @@ struct MysteryLine: Identifiable, Hashable {
         case bankReserve
         /// 3 new booster packs and 1 bonus pack. The color of the bonus pack is the tier.
         case bonus
+        /// A box of a company from the sponsor list (`MysteryLine.partner`).
+        case partner
 
         var seller: String {
             switch self {
@@ -31,6 +33,7 @@ struct MysteryLine: Identifiable, Hashable {
             case .bank: "Loot Bank"
             case .bankReserve: "Loot Bank Reserve"
             case .bonus: "Bonus Break"
+            case .partner: "Partner"
             }
         }
 
@@ -43,6 +46,7 @@ struct MysteryLine: Identifiable, Hashable {
             case .bank: "5 sealed booster packs, XY to Mega Evolution. The bag is worth $50 to $750."
             case .bankReserve: "5 sealed booster packs from any era. The bag is worth $1,400 to $6,000."
             case .bonus: "3 new booster packs and 1 bonus pack. Green is Sword & Shield. Red is XY or Sun & Moon. Silver is Black & White. Gold is WOTC, Diamond & Pearl, Platinum, or HeartGold & SoulSilver."
+            case .partner: ""
             }
         }
 
@@ -51,7 +55,7 @@ struct MysteryLine: Identifiable, Hashable {
             switch self {
             case .anything: Balance.anythingLadder
             case .oneShot: Balance.oneShotLadder
-            case .vault, .crate: Balance.mysteryLadder
+            case .vault, .crate, .partner: Balance.mysteryLadder
             case .bank: Balance.bankLadder
             case .bankReserve: Balance.bankReserveLadder
             case .bonus: Balance.bonusLadder
@@ -64,7 +68,7 @@ struct MysteryLine: Identifiable, Hashable {
             switch self {
             case .vault: 0.06
             case .oneShot: 0.05
-            case .crate, .bank, .bonus: 0.04
+            case .crate, .bank, .bonus, .partner: 0.04
             case .anything, .bankReserve: 0.03
             }
         }
@@ -80,11 +84,18 @@ struct MysteryLine: Identifiable, Hashable {
     let kind: Kind
     let name: String
     let price: Double
+    /// A partner line: the company, what it says about the box, and what can be in it.
+    var company: String?
+    var about: String?
+    var partnerPool: PoolFilter?
+
+    var seller: String { company ?? kind.seller }
     var deliveryDays: Int { price >= 500 ? 5 : 3 }
 
     /// The items that fill a unit of this line.
     var pool: PoolFilter {
-        switch id {
+        if let partnerPool { return partnerPool }
+        return switch id {
         case _ where kind == .vault: PoolFilter(kinds: [.raw, .slab, .packs, .sealed], maxItems: 5)
         case _ where kind == .oneShot: PoolFilter(kinds: [.packs], maxItems: 1)
         case _ where kind == .bank:
@@ -115,7 +126,23 @@ struct MysteryLine: Identifiable, Hashable {
         MysteryLine(id: "any-small", kind: .anything, name: "Small box", price: 20),
         MysteryLine(id: "any-medium", kind: .anything, name: "Medium box", price: 75),
         MysteryLine(id: "any-huge", kind: .anything, name: "Huge box", price: 300),
+        partner("barn-box", "Booster Barn", "Barn box", 60, "Booster packs from a family shop.", PoolFilter(kinds: [.packs], maxItems: 8)),
+        partner("city-drop", "Rip City Cards", "City drop", 120, "Sealed product and packs, new every drop.",
+                PoolFilter(kinds: [.sealed, .packs], maxItems: 6)),
+        partner("cracker-case", "Case Cracker Supply", "Cracker case", 250, "Sealed product, cheap and loud.",
+                PoolFilter(kinds: [.sealed], maxItems: 4)),
+        partner("harbor-mystery", "CardHarbor", "Harbor mystery", 75, "Raw cards and slabs from the marketplace.",
+                PoolFilter(kinds: [.raw, .slab], maxItems: 5)),
+        partner("standard-slab", "Slab Standard", "Standard slab", 90, "Graded cards only, with published grades.",
+                PoolFilter(kinds: [.slab], maxItems: 2)),
+        partner("ten-hunt", "Gem Mint Express", "Ten hunt", 50, "Graded cards. Hunt for a ten.", PoolFilter(kinds: [.slab], maxItems: 2)),
+        partner("flip-bag", "Flipside Market", "Flip bag", 25, "Raw singles to flip.", PoolFilter(kinds: [.raw], maxItems: 5)),
     ]
+
+    private static func partner(_ id: String, _ company: String, _ name: String, _ price: Double, _ about: String,
+                                _ pool: PoolFilter) -> MysteryLine {
+        MysteryLine(id: id, kind: .partner, name: name, price: price, company: company, about: about, partnerPool: pool)
+    }
 
     static func line(_ id: String) -> MysteryLine? { catalog.first { $0.id == id } }
 }
@@ -203,7 +230,7 @@ extension GameStore {
     func buyMystery(_ line: MysteryLine) -> PackOrder? {
         ensureShopRuns()
         guard let run = shopRun(line) else { return nil }
-        let terms = PackPurchase(sellerName: line.kind.seller, category: line.kind == .vault ? .singles : .sealed,
+        let terms = PackPurchase(sellerName: line.seller, category: line.kind == .vault ? .singles : .sealed,
                                  deliveryDays: line.deliveryDays)
         let order = buyPackUnit(runID: run.id, terms: terms, extras: line.kind == .anything ? Self.anythingExtras : nil)
         // The last unit of an edition opens the next edition.
@@ -238,6 +265,7 @@ extension GameStore {
     func keepMystery(_ id: UUID) {
         guard let i = data.creator.orders.firstIndex(where: { $0.id == id && $0.arrivalDay <= data.day }) else { return }
         let order = data.creator.orders.remove(at: i)
+        noteSponsorUnitKept(order)
         for var card in order.contents.cards {
             card.acquiredDay = data.day
             if card.grade == nil { data.raw.append(card) } else { data.slabs.append(card) }

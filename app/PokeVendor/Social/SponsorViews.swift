@@ -55,7 +55,9 @@ struct SponsorInbox: View {
             } else if offer.accepted, let end = offer.deadlineDay {
                 Text("\(offer.postsDone) of \(offer.posts) paid posts ·\u{00A0}due day \(end + 1)").font(.caption.monospacedDigit())
                 if offer.hasGoods {
-                    Text("Post it from the summary of a rip. Do not sell their product or rip it off camera.")
+                    Text(offer.sendsBoxes
+                         ? "Their boxes are in Inventory, under Mystery packs. Post the opening video, or open one on a live stream. Do not open one off camera."
+                         : "Post it from the summary of a rip. Do not sell their product or rip it off camera.")
                         .font(.caption)
                         .foregroundStyle(Theme.muted)
                 }

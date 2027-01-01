@@ -329,6 +329,7 @@ extension GameStore {
                                    gainReach: 1) else { return nil }
         noteAudience([.hype: 1])
         if let i = data.creator.orders.firstIndex(where: { $0.id == order.id }) { data.creator.orders[i].filmed = true }
+        noteSponsorUnitFilmed(order, views: post.views)
         guard let person else {
             saveNow()
             return PackVideoResult(views: post.views, followerChange: post.followerChange, reachMult: 1, tierMult: tierMult,

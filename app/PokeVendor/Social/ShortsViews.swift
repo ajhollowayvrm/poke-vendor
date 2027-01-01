@@ -33,7 +33,7 @@ struct ShortsSection: View {
             FatigueMeter()
             ready
             if store.canSponsorEpisode {
-                Toggle("Sponsored episode (\(store.activeDeal?.brand ?? ""))", isOn: $sponsored)
+                Toggle("Sponsored episode (\(store.ripDeal?.brand ?? ""))", isOn: $sponsored)
                     .font(.caption)
             }
             if let note { Text(note).font(.caption.monospacedDigit()).foregroundStyle(Theme.cyan) }
@@ -628,7 +628,7 @@ struct RipEpisodeButtons: View {
     }
 
     @ViewBuilder private var sponsorSwitch: some View {
-        if let deal = store.activeDeal, hasSeriesEpisode {
+        if let deal = store.ripDeal, hasSeriesEpisode {
             Toggle("Sponsored by \(deal.brand)", isOn: $sponsored)
                 .font(.subheadline)
         }
@@ -638,7 +638,7 @@ struct RipEpisodeButtons: View {
     @ViewBuilder private func sponsorVideo(_ rip: RipEpisode) -> some View {
         if let videoPosted {
             result("Sponsored video up", videoPosted)
-        } else if let deal = store.activeDeal, !hasSeriesEpisode {
+        } else if let deal = store.ripDeal, !hasSeriesEpisode {
             Button("Post a sponsored video for \(deal.brand)") { videoPosted = store.postSponsoredVideo(rip) }
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.cyan)
@@ -646,7 +646,7 @@ struct RipEpisodeButtons: View {
     }
 
     /// The switch counts only while a deal is open.
-    private var paid: Bool { sponsored && store.activeDeal != nil }
+    private var paid: Bool { sponsored && store.ripDeal != nil }
 
     @ViewBuilder private func ripUntil(_ rip: RipEpisode) -> some View {
         if let posted {

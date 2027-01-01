@@ -81,7 +81,8 @@ struct SponsorDetailView: View {
     }
 
     private func sends(_ sponsor: Sponsor) -> String {
-        switch sponsor.goods {
+        if sponsor.sendsBoxes, sponsor.goods == .cashOnly { return "cash, their mystery boxes, or both" }
+        return switch sponsor.goods {
         case .cashOnly: "cash"
         case .sealed: "cash, sealed product, or both"
         case .mystery(let tier): "cash, \(MysteryPack.of(tier).name.lowercased())s, or both"

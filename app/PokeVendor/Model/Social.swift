@@ -64,10 +64,15 @@ struct SponsorOffer: Codable, Identifiable, Hashable {
     var sponsorID: String?
     var giftProductID: String?
     var mysteryPacks: Int?
+    /// A deal that sends mystery boxes: the shop line, or the ID of the creator who sells them, and the count.
+    var boxLine: String?
+    var boxCreator: String?
+    var boxCount: Int?
     /// The day a callout paused the deal (Model/InfluencerCallouts.swift). Nil: the deal runs.
     var pausedDay: Int?
 
-    var hasGoods: Bool { giftProductID != nil || mysteryPacks != nil }
+    var hasGoods: Bool { giftProductID != nil || mysteryPacks != nil || sendsBoxes }
+    var sendsBoxes: Bool { (boxCount ?? 0) > 0 }
 }
 
 /// One change of the burnout meter, so the Social screen can say where it came from.
@@ -285,6 +290,9 @@ extension GameStore {
 
     /// The deal that the player can work on now. A deal that a callout paused is not active.
     var activeDeal: SponsorOffer? { data.social.offers.first { $0.accepted && $0.pausedDay == nil } }
+
+    /// The active deal that a video of a rip can fill. A box deal fills only from its boxes.
+    var ripDeal: SponsorOffer? { activeDeal.flatMap { $0.sendsBoxes ? nil : $0 } }
 
     /// Runs at End Day: burnout recovery, follower decay, sponsor offers, and deadlines.
     func advanceSocial() -> [String] {

@@ -516,7 +516,7 @@ extension GameStore {
     }
 
     /// The sponsor deal can pay for an episode.
-    var canSponsorEpisode: Bool { activeDeal != nil }
+    var canSponsorEpisode: Bool { ripDeal != nil }
 
     /// A bigger challenge reaches further and tires the creator more. The Pokédex challenge has the region size and the
     /// rule factors. Both master set goals have the rule factors only (docs/59-wheel-challenges.md).

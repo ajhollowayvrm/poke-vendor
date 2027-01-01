@@ -85,7 +85,8 @@ struct HeldPackRows: View {
                 Text(pack.count > 1 ? "\(pack.name) × \(pack.count)" : pack.name).font(.subheadline.weight(.semibold))
                 Text(pack.seller).font(.caption).foregroundStyle(Theme.muted)
                 if case .order(let order) = pack {
-                    Text("Paid \(money(order.price))").font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
+                    Text(order.sponsorOfferID == nil ? "Paid \(money(order.price))" : "Sent by a sponsor")
+                        .font(.caption.monospacedDigit()).foregroundStyle(Theme.muted)
                 } else {
                     Text("Free").font(.caption).foregroundStyle(Theme.muted)
                 }

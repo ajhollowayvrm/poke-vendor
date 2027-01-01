@@ -4,7 +4,7 @@ import Foundation
 
 enum SponsorCategory: String, Codable, CaseIterable, Hashable {
     case supplies = "Supplies", grading = "Grading", sealedShop = "Sealed shops", marketplace = "Marketplaces",
-         mysteryPacks = "Mystery packs"
+         mysteryPacks = "Mystery packs", creators = "Creators"
 }
 
 /// The hidden character of a company. No screen shows it.
@@ -49,6 +49,14 @@ struct Sponsor: Identifiable, Hashable {
     let blurb: String
     /// What viewers say about the company. These are the only hints of its character.
     let reviews: [String]
+    /// The mystery shop lines that a deal can send. Empty: none.
+    var boxes: [String] = []
+    /// A creator: a deal sends units of their own pack drop.
+    var creator: String?
+    /// A deal of a box service or a creator always sends their boxes.
+    var boxesOnly = false
+
+    var sendsBoxes: Bool { !boxes.isEmpty || creator != nil }
 
     init(_ name: String, _ category: SponsorCategory, _ minFollowers: Int, _ payFactor: Double, _ goods: SponsorGoods,
          _ character: SponsorCharacter, _ blurb: String, _ reviews: [String]) {
@@ -63,7 +71,60 @@ struct Sponsor: Identifiable, Hashable {
         self.reviews = reviews
     }
 
-    static let catalog: [Sponsor] = [
+    static let catalog: [Sponsor] = companies.map { company in
+        var company = company
+        company.boxes = companyBoxes[company.id] ?? []
+        return company
+    } + services + creators
+
+    /// The companies that also sell a mystery box in the shop.
+    private static let companyBoxes: [String: [String]] = [
+        "boosterbarn": ["barn-box"], "ripcitycards": ["city-drop"], "casecrackersupply": ["cracker-case"],
+        "cardharbor": ["harbor-mystery"], "slabstandard": ["standard-slab"], "gemmintexpress": ["ten-hunt"],
+        "flipsidemarket": ["flip-bag"],
+    ]
+
+    private static let services: [Sponsor] = [
+        service("Rip Vault", 1_000, .solid, ["vault-silver", "vault-gold", "vault-platinum"], "Sealed mystery packs with printed odds."),
+        service("Sealed Crate", 2_000, .solid, ["crate-stack", "crate-box"], "Sealed product in a crate."),
+        service("Pack Roulette", 1_000, .pushy, ["one-shot"], "One random pack in a mystery bag."),
+        service("The Anything Box", 3_000, .shady, ["any-medium", "any-huge"], "It can hold anything. No odds."),
+        service("Loot Bank", 5_000, .pushy, ["bank-gold", "bank-reserve"], "Bank bags with a floor and a ceiling."),
+        service("Bonus Break", 3_000, .solid, ["bonus-pack"], "New packs and one colored bonus pack."),
+    ]
+
+    private static func service(_ name: String, _ followers: Int, _ character: SponsorCharacter, _ boxes: [String],
+                                _ blurb: String) -> Sponsor {
+        var sponsor = Sponsor(name, .mysteryPacks, followers, 1.1, .cashOnly, character, blurb, reviews(character))
+        sponsor.boxes = boxes
+        sponsor.boxesOnly = true
+        return sponsor
+    }
+
+    private static let creators: [Sponsor] = Influencer.catalog.map { person in
+        let followers = switch person.tier {
+        case .micro: 1_000
+        case .mid: 3_000
+        case .macro: 10_000
+        case .mega: 30_000
+        }
+        let character: SponsorCharacter = person.trust >= 70 ? .solid : person.trust >= 45 ? .pushy : .shady
+        var sponsor = Sponsor(person.name, .creators, followers, 1.0, .cashOnly, character,
+                              "Wants you to open \(person.pack.title) on camera.", reviews(character))
+        sponsor.creator = person.id
+        sponsor.boxesOnly = true
+        return sponsor
+    }
+
+    private static func reviews(_ character: SponsorCharacter) -> [String] {
+        switch character {
+        case .solid: ["The odds match what they print.", "They let creators say what they think.", "Fair people to work with."]
+        case .pushy: ["Good fun. Too many messages.", "They want the video yesterday.", "The dates are very short."]
+        case .shady: ["Creators hit big. Buyers do not.", "Why do they pay so much for one video?", "They block people who ask questions."]
+        }
+    }
+
+    private static let companies: [Sponsor] = [
         Sponsor("SleeveCo", .supplies, 1_000, 1.0, .cashOnly, .solid, "Penny sleeves and deck sleeves.",
                 ["The sleeves are fine and the price is fair.", "They replaced a bad box with no argument.", "Nothing special. Nothing wrong."]),
         Sponsor("Vault Binders", .supplies, 1_000, 1.0, .cashOnly, .solid, "Zip binders with side-load pockets.",
@@ -177,6 +238,8 @@ struct SponsorBook: Codable, Hashable {
     /// The sponsor directory. Optional, so old saves still load.
     var pitches: [SponsorPitch]?
     var notes: [SponsorNote]?
+    /// Deals whose box was opened off camera today: the sponsor ID by offer ID.
+    var unfilmed: [String: String]?
 }
 
 extension MysteryPack {
@@ -187,6 +250,11 @@ extension MysteryPack {
 
 extension Balance {
     static let sponsorShipDays = 2
+    static let sponsorBoxCount = 1...3
+    /// A box at this price or more comes one at a time.
+    static let sponsorOneBoxPrice = 250.0
+    /// A deal sends a box of at most this price for each follower. A $2,400 bag needs 48,000 followers.
+    static let sponsorBoxPricePerFollower = 0.05
     static let sponsorPackCount = 3...10
     static let sponsorPackResale = 0.6
     static let sponsorFindOutChance = 0.35
@@ -230,9 +298,25 @@ extension GameStore {
         let busy = Set(data.social.offers.compactMap { Sponsor.of($0)?.id } + sponsorPitches.map(\.sponsorID))
         let today = data.day
         return Sponsor.catalog.filter {
-            followers >= $0.minFollowers && !busy.contains($0.id) && (book.blockedUntil[$0.id] ?? 0) <= today
+            creatorOpen($0) && followers >= $0.minFollowers && !busy.contains($0.id) && (book.blockedUntil[$0.id] ?? 0) <= today
                 && (book.standing[$0.id] ?? 0) > Balance.sponsorBadStanding
         }
+    }
+
+    /// A creator sponsors the player only when the two know each other, and the creator is still at work.
+    private func creatorOpen(_ sponsor: Sponsor) -> Bool {
+        guard let id = sponsor.creator else { return true }
+        let state = influencerState(id)
+        return (state.met || state.followed) && state.phase != .retired && state.phase != .scandal
+    }
+
+    /// The boxes of one deal: a shop line that the player's audience is large enough for, or the creator's drop.
+    private func sponsorBoxes(_ sponsor: Sponsor) -> (line: String?, creator: String?, price: Double)? {
+        if let id = sponsor.creator, let person = Influencer.id(id) { return (nil, id, person.pack.price) }
+        let lines = sponsor.boxes.compactMap(MysteryLine.line)
+        let cap = Double(max(1, data.social.followers)) * Balance.sponsorBoxPricePerFollower
+        guard let line = lines.filter({ $0.price <= cap }).randomElement() ?? lines.min(by: { $0.price < $1.price }) else { return nil }
+        return (line.id, nil, line.price)
     }
 
     private var sponsorProducts: [Product] {
@@ -248,19 +332,27 @@ extension GameStore {
         var pay = (base * sponsor.payFactor * sponsor.character.payFactor).rounded()
         var product: String?
         var packs: Int?
-        switch ask == .cash ? .cashOnly : sponsor.goods {
+        var boxes: (line: String?, creator: String?, price: Double)?
+        var count: Int?
+        if ask != .cash, sponsor.sendsBoxes, sponsor.boxesOnly || Bool.random() { boxes = sponsorBoxes(sponsor) }
+        if let boxes {
+            count = boxes.price >= Balance.sponsorOneBoxPrice ? 1 : Int.random(in: Balance.sponsorBoxCount)
+            posts = min(posts, count ?? 1)
+        }
+        switch ask == .cash || boxes != nil ? .cashOnly : sponsor.goods {
         case .cashOnly: break
         case .sealed:
             product = sponsorProducts.randomElement()?.id
             posts = min(posts, 2)
         case .mystery: packs = Int.random(in: Balance.sponsorPackCount)
         }
-        if product != nil || packs != nil {
+        if product != nil || packs != nil || boxes != nil {
             let noCash = ask.map { $0 == .product } ?? Bool.random()
             pay = noCash ? 0 : (pay / 2).rounded()
         }
         return SponsorOffer(brand: sponsor.name, pay: pay, posts: posts, days: Int.random(in: sponsor.character.deadlineDays),
-                            dayOffered: data.day, sponsorID: sponsor.id, giftProductID: product, mysteryPacks: packs)
+                            dayOffered: data.day, sponsorID: sponsor.id, giftProductID: product, mysteryPacks: packs,
+                            boxLine: boxes?.line, boxCreator: boxes?.creator, boxCount: count)
     }
 
     /// What the offer gives: "3 modern mystery packs and $40".
@@ -269,6 +361,11 @@ extension GameStore {
         if let product = SetLibrary.product(offer.giftProductID) { parts.append(product.name) }
         if let n = offer.mysteryPacks, case .mystery(let tier) = Sponsor.of(offer)?.goods {
             parts.append("\(n) \(MysteryPack.of(tier).name.lowercased())s")
+        }
+        if let n = offer.boxCount {
+            let name = offer.boxLine.flatMap(MysteryLine.line)?.name
+                ?? offer.boxCreator.flatMap(Influencer.id)?.pack.title ?? "mystery box"
+            parts.append("\(n) × \(name)")
         }
         if offer.pay > 0 || parts.isEmpty { parts.append(money(offer.pay)) }
         return parts.joined(separator: " and ")
@@ -285,11 +382,50 @@ extension GameStore {
             let gift = SponsorGift(id: item.id, sponsorID: sponsor.id, offerID: offer.id, name: product.name)
             changeBook { $0.gifts.append(gift) }
         }
+        if offer.sendsBoxes { sendSponsorBoxes(offer, from: sponsor) }
         if let n = offer.mysteryPacks, case .mystery(let tier) = sponsor.goods {
             let packs = SponsorPacks(sponsorID: sponsor.id, offerID: offer.id, tier: tier, total: n, left: n,
                                      arrivalDay: data.day + Balance.sponsorShipDays)
             changeBook { $0.packs.append(packs) }
         }
+    }
+
+    /// Makes the units of a box deal. They are real units of the open run, so the odds are the printed ones.
+    private func sendSponsorBoxes(_ offer: SponsorOffer, from sponsor: Sponsor) {
+        ensureShopRuns()
+        var sent = 0
+        for _ in 0..<(offer.boxCount ?? 0) {
+            var run: PackRun?
+            var seller = sponsor.name
+            var category = LedgerEntry.Category.sealed
+            if let line = offer.boxLine.flatMap(MysteryLine.line) {
+                ensureShopRuns()
+                run = shopRun(line)
+                seller = line.seller
+            } else if let person = offer.boxCreator.flatMap(Influencer.id) {
+                run = influencerRun(person.id) ?? startDrop(person)
+                seller = person.name
+                category = .singles
+            }
+            let terms = PackPurchase(sellerName: seller, category: category, deliveryDays: Balance.sponsorShipDays)
+            if let run, buyPackUnit(runID: run.id, terms: terms, sponsor: offer.id) != nil { sent += 1 }
+        }
+        // With nothing to send, the deal is a cash deal.
+        if let i = data.social.offers.firstIndex(where: { $0.id == offer.id }) { data.social.offers[i].boxCount = sent > 0 ? sent : nil }
+    }
+
+    /// A unit of a sponsor goes into Inventory. With no video of it, the sponsor can find out at End Day.
+    func noteSponsorUnitKept(_ order: PackOrder) {
+        guard let offerID = order.sponsorOfferID, order.filmed != true,
+              let offer = data.social.offers.first(where: { $0.id == offerID }), let sponsor = Sponsor.of(offer) else { return }
+        changeBook { $0.unfilmed = ($0.unfilmed ?? [:]).merging([offerID.uuidString: sponsor.id]) { a, _ in a } }
+    }
+
+    /// A unit of a sponsor went on camera: an opening video, or an opening on a live stream. It is a paid post.
+    func noteSponsorUnitFilmed(_ order: PackOrder, views: Int) {
+        guard let offerID = order.sponsorOfferID else { return }
+        changeBook { $0.unfilmed?[offerID.uuidString] = nil }
+        if activeDeal?.id == offerID { fillSponsorDeal(video: true, views: views, box: offerID) }
     }
 
     // MARK: The directory and the pitch
@@ -312,7 +448,7 @@ extension GameStore {
     }
 
     /// The asks that a company can answer.
-    func sponsorAsks(_ sponsor: Sponsor) -> [SponsorAsk] { sponsor.goods == .cashOnly ? [.cash] : SponsorAsk.allCases }
+    func sponsorAsks(_ sponsor: Sponsor) -> [SponsorAsk] { sponsor.goods == .cashOnly && !sponsor.sendsBoxes ? [.cash] : SponsorAsk.allCases }
 
     /// Why the player cannot pitch this company today. nil: the pitch is open.
     func sponsorPitchRefusal(_ sponsor: Sponsor) -> String? {
@@ -320,6 +456,7 @@ extension GameStore {
         let pitches = sponsorPitches
         let followers = data.social.followers
         if !hasAccount { return "Start a social media account first." }
+        if !creatorOpen(sponsor) { return "Meet or follow them first." }
         if followers < max(FollowerTier.thresholds[1], sponsor.minFollowers) {
             return "They want \(max(FollowerTier.thresholds[1], sponsor.minFollowers).formatted()) followers."
         }
@@ -396,10 +533,11 @@ extension GameStore {
     // MARK: The paid video
 
     /// Fills one post of the deal. A deal with goods needs a video: a quick post does not fill it.
-    func fillSponsorDeal(video: Bool, views: Int) {
+    /// `box`: the deal of the box that went on camera. A box deal fills only from its own boxes.
+    func fillSponsorDeal(video: Bool, views: Int, box: UUID? = nil) {
         guard let i = data.social.offers.firstIndex(where: { $0.accepted && $0.pausedDay == nil }) else { return }
         let offer = data.social.offers[i]
-        guard video || !offer.hasGoods else { return }
+        guard video || !offer.hasGoods, !offer.sendsBoxes || box == offer.id else { return }
         let sponsor = Sponsor.of(offer)
         let perPost = (offer.pay / Double(offer.posts) * 100).rounded() / 100
         if perPost > 0 { addLedger(perPost, .sponsorship, "\(offer.brand) · \(video ? "sponsored episode" : "paid post")") }
@@ -544,6 +682,14 @@ extension GameStore {
         guard let offer = data.social.offers.first(where: { $0.id == offerID && $0.accepted }) else { return }
         let book = sponsorBook
         var used = false
+        if offer.sendsBoxes {
+            let unopened = data.creator.orders.filter { $0.sponsorOfferID == offerID }
+            if offer.postsDone == 0 {
+                used = unopened.count < (offer.boxCount ?? 0)
+                data.creator.orders.removeAll { $0.sponsorOfferID == offerID }
+            }
+            changeBook { $0.unfilmed?[offerID.uuidString] = nil }
+        }
         if offer.postsDone == 0 {
             for gift in book.gifts where gift.offerID == offerID && !gift.lost {
                 let back = data.sealed.filter { ($0.id == gift.id || $0.brokenFrom == gift.id) && $0.status != .inMysteryPool }
@@ -634,6 +780,10 @@ extension GameStore {
             book.packs[i].risk = false
             if found() { caught[book.packs[i].offerID] = (book.packs[i].sponsorID, "their packs did not go on camera") }
         }
+        for (key, sponsor) in book.unfilmed ?? [:] {
+            if let id = UUID(uuidString: key), offers.contains(id), found() { caught[id] = (sponsor, "you opened their box off camera") }
+        }
+        book.unfilmed = nil
         book.packs.removeAll { $0.left <= 0 }
         book.gifts.removeAll { caught[$0.offerID] != nil }
         data.social.sponsorBook = book

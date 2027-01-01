@@ -487,7 +487,7 @@ extension GameStore {
     /// has no seller name.
     func packProductName(_ seller: PackSeller, title: String) -> String {
         switch seller {
-        case .shop(let id): MysteryLine.line(id).map { "\($0.kind.seller) \($0.name)" } ?? title
+        case .shop(let id): MysteryLine.line(id).map { "\($0.seller) \($0.name)" } ?? title
         case .influencer(let id): Influencer.id(id).map { "\(title) by \($0.name)" } ?? title
         case .vendor, .player: title
         }

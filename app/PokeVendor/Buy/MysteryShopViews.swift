@@ -30,6 +30,9 @@ struct MysteryShopView: View {
                 seller(.vault)
                 seller(.crate)
                 seller(.anything)
+                ForEach(MysteryLine.catalog.filter { $0.kind == .partner }) { line in
+                    seller(.partner, only: line)
+                }
             }
             .padding(16)
         }
@@ -68,11 +71,11 @@ struct MysteryShopView: View {
         }
     }
 
-    private func seller(_ kind: MysteryLine.Kind) -> some View {
-        DetailBox(title: kind.seller) {
-            Text(kind.blurb).font(.caption).foregroundStyle(Theme.muted)
+    private func seller(_ kind: MysteryLine.Kind, only: MysteryLine? = nil) -> some View {
+        DetailBox(title: only?.seller ?? kind.seller) {
+            Text(only?.about ?? kind.blurb).font(.caption).foregroundStyle(Theme.muted)
             if kind.disclosure.showsOdds { oddsTable(kind) }
-            ForEach(MysteryLine.catalog.filter { $0.kind == kind }) { line in
+            ForEach(only.map { [$0] } ?? MysteryLine.catalog.filter { $0.kind == kind }) { line in
                 let run = store.shopRun(line)
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
@@ -150,7 +153,8 @@ struct MysteryOpenView: View {
     }
 
     var body: some View {
-        MysteryOpening(title: order.title, seller: order.sellerName, paid: "You paid \(money(order.price))", cost: order.price,
+        MysteryOpening(title: order.title, seller: order.sellerName,
+                       paid: order.sponsorOfferID == nil ? "You paid \(money(order.price))" : "A sponsor sent it", cost: order.price,
                        colors: colors, items: MysteryItem.unit(order.contents, store: store), extras: extras, tier: order.tierName, keep: { store.keepMystery(order.id) }) {
             PackVideoBox(order: order)
             Button { store.keepMystery(order.id); dismiss() } label: {

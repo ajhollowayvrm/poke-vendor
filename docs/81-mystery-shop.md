@@ -15,6 +15,12 @@ The Odds Engine also runs the packs of influencers, the packs of the player, and
 | Loot Bank Reserve | $2,400 | 5 booster packs of any era | 5 days |
 | Bonus Break | $130 | 3 new booster packs and 1 bonus pack | 3 days |
 
+## Partner boxes
+
+Companies from the sponsor list sell a box too ([79-sponsors.md](79-sponsors.md)). Each uses the shop ladder and 100
+units: Booster Barn $60 (packs), Rip City Cards $120 (sealed and packs), Case Cracker Supply $250 (sealed),
+CardHarbor $75 (raw and slabs), Slab Standard $90 (slabs), Gem Mint Express $50 (slabs), Flipside Market $25 (raw).
+
 ## Bank bags and Bonus Break
 
 AJ asked for these on 2026-12-31, from the products of two real sellers. The names are original.

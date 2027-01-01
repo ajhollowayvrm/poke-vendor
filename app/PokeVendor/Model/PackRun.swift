@@ -227,6 +227,8 @@ struct PackOrder: Codable, Identifiable, Hashable {
     let value: Double
     /// The player made the opening video of this unit (Model/InfluencerPacks.swift). A unit has one video only.
     var filmed: Bool?
+    /// The deal that sent this unit for free (Model/Sponsors.swift). Nil: the player bought it.
+    var sponsorOfferID: UUID?
     var contents: MysteryContents
     /// The edition of the product. Nil: a product with no editions, or an order from before the editions.
     var edition: Int?
@@ -665,21 +667,22 @@ extension GameStore {
     /// `extras` can add items that do not count for the tier value (filler bulk, supplies, a fake roll).
     /// Nil: the run is closed, the player cannot pay, or the pool cannot fill the unit today.
     @discardableResult
-    func buyPackUnit(runID: UUID, terms: PackPurchase,
+    func buyPackUnit(runID: UUID, terms: PackPurchase, sponsor: UUID? = nil,
                      extras: ((inout MysteryContents, inout SplitMix64) -> Void)? = nil) -> PackOrder? {
         let restore = payAsBuyer()
         defer { restore() }
-        guard let run = packRun(runID), !run.closed, run.paused != true, canAfford(run.price), let draw = run.nextDraw,
+        guard let run = packRun(runID), !run.closed, run.paused != true, sponsor != nil || canAfford(run.price), let draw = run.nextDraw,
               var made = makePackContents(run: run, draw: draw, source: terms.sellerName) else { return nil }
         guard takePackUnit(runID: runID, byPlayer: true) == draw else { return nil }
         let tier = run.tiers[draw.tierIndex]
-        // The price splits over the items by market value. It is their cost basis.
+        // The price splits over the items by market value. It is their cost basis. A sponsor unit costs nothing.
+        let cost = sponsor == nil ? run.price : 0
         let values = made.contents.cards.map(\.market) + made.contents.sealed.map { market(of: $0) }
         let total = values.reduce(0, +)
         if total > 0 {
-            for i in made.contents.cards.indices { made.contents.cards[i].paid = run.price * values[i] / total }
+            for i in made.contents.cards.indices { made.contents.cards[i].paid = cost * values[i] / total }
             for i in made.contents.sealed.indices {
-                made.contents.sealed[i] = made.contents.sealed[i].repaid(run.price * values[made.contents.cards.count + i] / total, day: data.day)
+                made.contents.sealed[i] = made.contents.sealed[i].repaid(cost * values[made.contents.cards.count + i] / total, day: data.day)
             }
         }
         if let origin = packOrigin(run) {
@@ -690,16 +693,19 @@ extension GameStore {
             var rng = SplitMix64(seed: SplitMix64.mix(run.seed, UInt64(draw.index), 0xE87A5))
             extras(&made.contents, &rng)
         }
-        addLedger(-run.price, terms.category, "\(run.editionTitle) · \(terms.sellerName)")
-        let order = PackOrder(runID: run.id, unit: draw.index, tierID: tier.id,
+        if sponsor == nil { addLedger(-run.price, terms.category, "\(run.editionTitle) · \(terms.sellerName)") }
+        var order = PackOrder(runID: run.id, unit: draw.index, tierID: tier.id,
                               tierName: run.disclosure == .none ? nil : run.shownTiers.first { $0.id == tier.id }?.name ?? tier.name,
                               seller: run.seller, sellerName: terms.sellerName, name: run.title, price: run.price,
                               boughtDay: data.day, arrivalDay: data.day + terms.deliveryDays, value: made.value,
                               contents: made.contents,
                               edition: run.editionNumber)
+        order.sponsorOfferID = sponsor
         data.creator.orders.append(order)
-        noteEditionPurchase(run.seller)
-        log("Ordered a \(run.title.lowercased()) from \(terms.sellerName) for \(money(run.price)).", cash: -run.price)
+        if sponsor == nil {
+            noteEditionPurchase(run.seller)
+            log("Ordered a \(run.title.lowercased()) from \(terms.sellerName) for \(money(run.price)).", cash: -run.price)
+        }
         saveNow()
         return order
     }

@@ -117,6 +117,19 @@ The chance of a yes starts at 0.25. It is between 0.05 and 0.9. The character of
 
 The screen shows "Good chance" at 0.6 or more, "Fair chance" at 0.35 or more, and "Long shot" below that.
 
+## Mystery box deals
+
+AJ asked for these on 2026-12-31.
+
+- **Who sends boxes.** 7 companies that also sell a box in the shop, 6 box services (Rip Vault, Sealed Crate, Pack
+  Roulette, The Anything Box, Loot Bank, Bonus Break), and each creator (their own pack drop, category "Creators").
+  A creator sponsors you only after you meet or follow them. A company sends boxes in half of its deals.
+- **Boxes.** A deal sends 1 to 3 units, or 1 unit of a box of $250 or more. They are real units of the open run, so the
+  odds are the printed ones. They are free, and they arrive after 2 days. A box is at most $0.05 for each follower.
+- **Paid posts.** The opening video of a box, or an opening on a live stream (**Open a box**), is one paid post. A rip
+  video does not fill a box deal.
+- **Off camera.** A box that goes into Inventory with no video can be found out, with the same penalty as other goods.
+
 ## Not built yet
 
 - Episode giveaways.

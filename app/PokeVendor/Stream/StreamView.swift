@@ -15,6 +15,10 @@ struct StreamView: View {
     @State private var buyerCase: CaseRequest?
     @State private var pendingShip: RipSession?
     @State private var confirmEnd = false
+    @State private var pickingBox = false
+    /// The box picked on the stream. The opening screen shows after the pick sheet is gone.
+    @State private var pendingBox: PackOrder?
+    @State private var box: PackOrder?
     /// The rip cover of a break stream.
     @State private var breakRip = false
     /// The newest chat line that the haptics looked at. A tip, a bid, or a buy after it gives one tap.
@@ -45,7 +49,7 @@ struct StreamView: View {
         .task {
             while !session.ended {
                 try? await Task.sleep(for: .seconds(1))
-                if isLive, session.ripping == nil, pick == nil, !breakRip { session.tick() }
+                if isLive, session.ripping == nil, pick == nil, !breakRip, box == nil, !pickingBox { session.tick() }
             }
         }
         .sheet(item: $pick, onDismiss: {
@@ -76,6 +80,21 @@ struct StreamView: View {
         .fullScreenCover(item: $rip) { rip in
             RipView(session: rip, store: store, allowedModes: [.normal, .fast],
                     onHits: { hits, line in session.ripDone(hits: hits, ripShipLine: line) }) { self.rip = nil }
+        }
+        .sheet(isPresented: $pickingBox, onDismiss: {
+            if let order = pendingBox {
+                pendingBox = nil
+                box = session.openBox(order.id)
+            }
+        }) {
+            StreamBoxSheet(boxes: session.openableBoxes) { order in
+                pendingBox = order
+                pickingBox = false
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .sheet(item: $box) { order in
+            if case .influencer = order.seller { PackOpenView(order: order) } else { MysteryOpenView(order: order) }
         }
         .fullScreenCover(isPresented: $breakRip) {
             if let id = session.breakID { BreakRipView(session: session, breakID: id) { breakRip = false } }
@@ -306,6 +325,7 @@ struct StreamView: View {
                 action("Talk to chat", "bubble.left.and.bubble.right", enabled: true) { session.talk() }
                 action("Rip", "sparkles", enabled: session.items.contains { $0.sealed && !$0.isCase }) { pick = .rip }
                 action("Give away", "gift", enabled: !session.items.isEmpty) { pick = .giveaway }
+                action("Open a box", "shippingbox.fill", enabled: !session.openableBoxes.isEmpty) { pickingBox = true }
             }
             // The three Whatnot actions have their own row. An order that waits for its rip blocks the other sales.
             HStack(spacing: 8) {
@@ -341,6 +361,38 @@ struct StreamView: View {
         .buttonStyle(.plain)
         .foregroundStyle(enabled ? Theme.cyan : Theme.muted)
         .disabled(!enabled)
+    }
+}
+
+/// The mystery boxes that can be opened on the stream.
+private struct StreamBoxSheet: View {
+    let boxes: [PackOrder]
+    let onPick: (PackOrder) -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 10) {
+                Text("Open a box on stream").font(.headline).padding(.top, 20)
+                ForEach(boxes) { order in
+                    Button { onPick(order) } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(order.title).font(.subheadline.weight(.semibold))
+                                Text(order.sellerName).font(.caption).foregroundStyle(Theme.muted)
+                            }
+                            Spacer()
+                            if order.sponsorOfferID != nil { Tag(text: "SPONSOR", color: Theme.green) }
+                        }
+                        .padding(12)
+                        .background(Theme.surface)
+                        .framed()
+                    }
+                    .buttonStyle(RowPressStyle())
+                }
+            }
+            .padding(16)
+        }
+        .background(Theme.background.ignoresSafeArea())
     }
 }
 
