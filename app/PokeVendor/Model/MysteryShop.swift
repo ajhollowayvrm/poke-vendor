@@ -148,7 +148,7 @@ extension Balance {
     ])
     /// Green, Red 1:5, Silver 1:10, Gold 1:25. The bands are the value of all 4 packs, as multiples of the price.
     static let bonusLadder = PackLadder(id: "bonus", name: "Bonus Break", multiple: 100, rows: [
-        .init(id: "green", name: "Green", per: 66, low: 24.0 / 130, high: 60.0 / 130),
+        .init(id: "green", name: "Green", per: 66, low: 24.0 / 130, high: 63.0 / 130),
         .init(id: "red", name: "Red", per: 20, low: 80.0 / 130, high: 180.0 / 130),
         .init(id: "silver", name: "Silver", per: 10, low: 220.0 / 130, high: 480.0 / 130),
         .init(id: "gold", name: "Gold", per: 4, low: 430.0 / 130, high: 930.0 / 130),
