@@ -56,6 +56,69 @@ struct MysteryItem: Identifiable {
     }
 }
 
+/// What the player can read on a pack before it opens: what can be inside, and the tiers that the seller publishes.
+/// It never says which tier this unit has.
+struct PackRecap {
+    struct Row: Identifiable {
+        var id: String
+        let name: String
+        /// The chance of the tier. Nil: the seller does not publish the counts.
+        let chance: String?
+        let value: String
+    }
+
+    var about = ""
+    var rows: [Row] = []
+    /// The names on the chase board of the edition.
+    var chase: [String] = []
+}
+
+extension GameStore {
+    func packRecap(run: PackRun?, seller: PackSeller) -> PackRecap {
+        var recap = PackRecap()
+        switch seller {
+        case .shop(let id): recap.about = MysteryLine.line(id).map { $0.about ?? $0.kind.blurb } ?? ""
+        case .influencer(let id): recap.about = Influencer.id(id)?.pack.blurb ?? ""
+        case .vendor(let key): recap.about = MysteryPack.line(key)?.detail ?? ""
+        case .player: break
+        }
+        guard let run, run.disclosure != .none else { return recap }
+        let tiers = run.shownTiers
+        let size = tiers.reduce(0) { $0 + $1.count }
+        recap.rows = tiers.map { tier in
+            let share = OddsEngine.publishedOdds(tier, size: size)
+            return PackRecap.Row(id: tier.id, name: tier.name,
+                                 chance: run.disclosure.showsOdds ? share.formatted(.percent.precision(.fractionLength(0...1))) : nil,
+                                 value: "\(money(tier.low * run.price)) to \(money(tier.high * run.price))")
+        }
+        recap.chase = run.chaseItems.compactMap { packItemName($0) }
+        return recap
+    }
+}
+
+struct PackRecapView: View {
+    let recap: PackRecap
+
+    var body: some View {
+        DetailBox(title: "What can be inside") {
+            if !recap.about.isEmpty { Text(recap.about).font(.caption).foregroundStyle(Theme.muted) }
+            ForEach(recap.rows) { row in
+                HStack(spacing: 8) {
+                    Text(row.name).lineLimit(1)
+                    Spacer(minLength: 4)
+                    Text(row.value).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.7)
+                    if let chance = row.chance { Text(chance).frame(width: 44, alignment: .trailing) }
+                }
+                .font(.caption.monospacedDigit())
+            }
+            if recap.rows.isEmpty { Text("This seller does not publish the tiers.").font(.caption) }
+            if !recap.chase.isEmpty {
+                Text("Chase: " + recap.chase.joined(separator: ", ")).font(.caption2).foregroundStyle(Theme.muted).lineLimit(3)
+            }
+        }
+    }
+}
+
 struct MysteryOpening<Footer: View>: View {
     let title: String
     let seller: String
@@ -74,6 +137,8 @@ struct MysteryOpening<Footer: View>: View {
     var tierFirst = false
     /// Puts the items in Inventory, before a rip of one of them. A unit that is there already needs nothing.
     var keep: () -> Void = {}
+    /// Shows under the title while the pack is sealed.
+    var recap: PackRecap?
     /// The buttons and the video box under the list. They show when every item is out.
     @ViewBuilder let footer: () -> Footer
 
@@ -113,6 +178,11 @@ struct MysteryOpening<Footer: View>: View {
             if phase == .list {
                 list.transition(.move(edge: .bottom).combined(with: .opacity))
             } else {
+                if phase == .sealed, let recap {
+                    PackRecapView(recap: recap)
+                        .padding(.horizontal, 16)
+                        .transition(.opacity)
+                }
                 stage
                 Button { showList() } label: { Text("Skip").frame(maxWidth: .infinity) }
                     .buttonStyle(.borderedTap)

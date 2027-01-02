@@ -155,7 +155,8 @@ struct MysteryOpenView: View {
     var body: some View {
         MysteryOpening(title: order.title, seller: order.sellerName,
                        paid: order.sponsorOfferID == nil ? "You paid \(money(order.price))" : "A sponsor sent it", cost: order.price,
-                       colors: colors, items: MysteryItem.unit(order.contents, store: store), extras: extras, tier: order.tierName, keep: { store.keepMystery(order.id) }) {
+                       colors: colors, items: MysteryItem.unit(order.contents, store: store), extras: extras, tier: order.tierName, keep: { store.keepMystery(order.id) },
+                       recap: store.packRecap(run: store.packRun(order.runID), seller: order.seller)) {
             PackVideoBox(order: order)
             Button { store.keepMystery(order.id); dismiss() } label: {
                 Text(store.packOrders.contains { $0.id == order.id } ? "Add to Inventory" : "Done").frame(maxWidth: .infinity)

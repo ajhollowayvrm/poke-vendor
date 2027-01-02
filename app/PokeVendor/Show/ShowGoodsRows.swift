@@ -166,7 +166,9 @@ struct MysteryRevealView: View {
         MysteryOpening(title: reveal.pack.title, seller: reveal.order?.sellerName ?? "Sponsor",
                        paid: reveal.price > 0 ? "You paid \(money(reveal.price))" : "A free pack",
                        cost: reveal.price > 0 ? reveal.price : reveal.pack.price, colors: reveal.pack.colors,
-                       items: MysteryItem.unit(reveal.contents, store: store)) {
+                       items: MysteryItem.unit(reveal.contents, store: store),
+                       recap: store.packRecap(run: reveal.order.flatMap { store.packRun($0.runID) } ?? store.openPackRun(of: .vendor(reveal.pack.lineKey)),
+                                              seller: .vendor(reveal.pack.lineKey))) {
             if let order = reveal.order { PackVideoBox(order: order) }
             Button { dismiss() } label: { Text("Done").frame(maxWidth: .infinity) }
                 .primaryButton()

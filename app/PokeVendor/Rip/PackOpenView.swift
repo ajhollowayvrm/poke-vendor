@@ -12,7 +12,8 @@ struct PackOpenView: View {
         MysteryOpening(title: order.title, seller: order.sellerName, paid: order.sponsorOfferID == nil ? "You paid \(money(order.price))" : "A sponsor sent it", cost: order.price,
                        colors: store.dropSeller(order.seller).map { ThemeArt.colors($0.id) } ?? [Theme.cyan, Theme.green],
                        items: MysteryItem.unit(order.contents, store: store),
-                       tier: order.tierName ?? "Unit \(order.unit + 1)", tierFirst: true, keep: { store.keepMystery(order.id) }) {
+                       tier: order.tierName ?? "Unit \(order.unit + 1)", tierFirst: true, keep: { store.keepMystery(order.id) },
+                       recap: store.packRecap(run: store.packRun(order.runID), seller: order.seller)) {
             PackVideoBox(order: order)
             Button { store.keepMystery(order.id); dismiss() } label: {
                 Text(store.packOrders.contains { $0.id == order.id } ? "Keep" : "Done").frame(maxWidth: .infinity)

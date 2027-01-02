@@ -69,6 +69,12 @@ The shop shows no odds and no Odds button. The hidden ladder is `Balance.anythin
 - The price of a box is the cost basis of its cards and sealed product, split by market value. Bulk and supplies have no cost.
 - If the item pool cannot fill the next unit on a day, the shop does not sell the box on that day and takes no money.
 
+## Recap before the opening
+
+AJ asked for this on 2027-01-01. While the pack is sealed, the opening screen lists what can be inside: a line about
+the product, each published tier with its chance and value range, and the chase board of the edition. It never shows
+the tier of the unit. A seller that publishes no tiers says so.
+
 ## Screenshot aid
 
 `-route mystery` orders three boxes. `-mysteryopen` opens a box that arrived.
